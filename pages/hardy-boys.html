@@ -2,178 +2,306 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="theme-color" content="#0c0d10">
 <title>HARDY BOYS — Film Pitch Deck Access | © 2026 IdeaRoute Films</title>
+<link rel="preload" as="image" href="images/page_01.png">
 <style>
   :root{
-    --ink:#0c0d10; --paper:#efe9df; --paper-dim:#c9c2b4; --accent:#b1451c;
-    --line: rgba(239,233,223,0.14); --mono:'Courier Prime','Courier New',monospace; --serif:Georgia,'Times New Roman',serif;
+    --ink:#0c0d10; --ink-2:#14151a; --paper:#efe9df; --paper-dim:#c9c2b4; --muted:#8d877c; --accent:#c2521f; --accent-hi:#e0662c;
+    --line: rgba(239,233,223,0.14); --line-hi: rgba(239,233,223,0.28);
+    --mono:'Courier Prime','Courier New',monospace; --serif:Georgia,'Times New Roman',serif;
+    --sans: system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    --safe-t: env(safe-area-inset-top,0px); --safe-b: env(safe-area-inset-bottom,0px);
+    --safe-l: env(safe-area-inset-left,0px); --safe-r: env(safe-area-inset-right,0px);
+    --bar-h: 52px; --dock-h: 64px;
   }
-  *{box-sizing:border-box;}
-  html,body{ margin:0; padding:0; color:var(--paper); font-family:var(--mono); min-height:100vh;
-    background-color:var(--ink);
-    background-image: linear-gradient(rgba(12,13,16,0.88), rgba(12,13,16,0.88)), url("images/bg.png");
-    background-size: cover; background-position: center; background-repeat: no-repeat;
-    -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; padding:0; height:100%; color:var(--paper); font-family:var(--mono); background-color:var(--ink);
+    -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; overscroll-behavior:none; }
+  body{ background-image: linear-gradient(rgba(12,13,16,0.88), rgba(12,13,16,0.88)), url("images/bg.png");
+    background-size:cover; background-position:center; background-repeat:no-repeat; }
+  body.viewing{ overflow:hidden; background-image:none; }
+  button{ font-family:inherit; color:inherit; }
+  button:focus-visible, input:focus-visible{ outline:2px solid var(--accent-hi); outline-offset:2px; }
+  svg{ display:block; }
 
-  #gate{ min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:32px; text-align:center; }
-  #gate .logo{ max-width:330px; max-height:330px; width:auto; height:auto; margin-bottom:10px; }
-  #gate h1{ font-family:var(--serif); font-weight:400; letter-spacing:0.04em; font-size:clamp(26px,5vw,40px); margin:0 0 6px; }
-  #gate .sub{ color:var(--paper-dim); font-size:13px; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:32px; }
-  #gate input{ width:260px; padding:12px 14px; border-radius:6px; border:1px solid #444; background:#17181c; color:var(--paper);
-    font-size:14px; text-align:center; letter-spacing:0.08em; -webkit-user-select:text; user-select:text; }
-  #gate button{ margin-top:14px; padding:12px 26px; background:var(--accent); color:#fff; border:none; border-radius:6px;
-    font-size:13px; letter-spacing:0.05em; text-transform:uppercase; cursor:pointer; }
-  #gate .err{ color:var(--accent); font-size:12px; margin-top:14px; min-height:16px; }
-  #gate .hint{ color:var(--paper-dim); font-size:12px; margin-top:30px; max-width:360px; line-height:1.7; }
+  /* ================= GATE ================= */
+  #gate{ min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:clamp(14px,3vh,28px); padding:calc(24px + var(--safe-t)) calc(24px + var(--safe-r)) calc(24px + var(--safe-b)) calc(24px + var(--safe-l)); text-align:center; }
+  #gate .logo{ width:auto; height:auto; max-width:min(300px,70vw); max-height:min(300px,34vh); }
+  #gate .panel{ display:flex; flex-direction:column; align-items:center; width:100%; max-width:340px; }
+  #gate .sub{ color:var(--paper-dim); font-size:11px; letter-spacing:0.16em; text-transform:uppercase; margin:0 0 18px; line-height:1.7; }
+  #gate .sub b{ color:var(--paper); font-weight:400; }
+  .field{ position:relative; width:100%; }
+  #pwInput{ width:100%; height:52px; padding:0 52px 0 18px; border-radius:10px; border:1px solid #3a3b40; background:rgba(23,24,28,0.92); color:var(--paper);
+    font-size:16px; font-family:var(--mono); letter-spacing:0.1em; text-align:center; -webkit-user-select:text; user-select:text; transition:border-color .15s; }
+  #pwInput::placeholder{ color:#7d786f; letter-spacing:0.06em; }
+  #pwInput:focus{ outline:none; border-color:var(--accent); }
+  #pwToggle{ position:absolute; right:6px; top:6px; width:40px; height:40px; border:0; background:transparent; color:var(--muted); cursor:pointer; border-radius:8px;
+    display:flex; align-items:center; justify-content:center; }
+  #pwToggle:hover{ color:var(--paper); }
+  #enterBtn{ margin-top:12px; width:100%; height:52px; background:var(--accent); color:#fff; border:none; border-radius:10px; font-size:14px; font-family:var(--mono);
+    letter-spacing:0.14em; text-transform:uppercase; cursor:pointer; transition:background .15s, opacity .15s; }
+  #enterBtn:hover{ background:var(--accent-hi); }
+  #enterBtn:disabled{ opacity:.6; cursor:wait; }
+  #gate .err{ color:var(--accent-hi); font-size:12px; margin-top:12px; min-height:16px; letter-spacing:.04em; }
+  #gate .hint{ color:var(--muted); font-size:11px; max-width:340px; line-height:1.8; margin:4px 0 0; }
+  .shake{ animation:shake .4s; }
+  @keyframes shake{ 0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)} }
 
-  #viewer{ display:none; min-height:100vh; flex-direction:column; }
-  .topbar{ display:flex; justify-content:space-between; align-items:center; padding:14px 28px; background:rgba(12,13,16,0.95);
-    border-bottom:1px solid var(--line); font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:var(--paper-dim); z-index:40; }
-  .topbar .title{ color:var(--paper); display:flex; align-items:center; gap:10px; }
-  .topbar .logo{ height:22px; width:auto; display:block; }
-  .topbar .viewer-id{ color:var(--accent); }
-
-  .stage{ flex:1; display:flex; align-items:center; justify-content:center; position:relative; padding:20px; overflow:auto; }
-  .page-frame{
-    position:relative; width:min(1100px, 92vw); aspect-ratio:16/9; max-width:100%;
-    background-color:#fff; background-repeat:no-repeat; background-position:center;
-    background-size:contain; border-radius:4px; box-shadow:0 30px 80px rgba(0,0,0,0.55);
-    transition: width 0.18s ease; flex-shrink:0;
+  /* Short landscape screens (phones turned sideways): logo beside the form */
+  @media (orientation:landscape) and (max-height:520px){
+    #gate{ flex-direction:row; gap:clamp(24px,6vw,64px); }
+    #gate .logo{ max-height:70vh; max-width:38vw; }
+    #gate .hint{ display:none; }
+    #gate .sub{ margin-bottom:12px; }
   }
+
+  /* ================= VIEWER ================= */
+  #viewer{ display:none; position:fixed; inset:0; flex-direction:column; background:var(--ink); }
+  body.viewing #viewer{ display:flex; }
+
+  .topbar{ flex:0 0 auto; height:calc(var(--bar-h) + var(--safe-t)); padding:var(--safe-t) calc(12px + var(--safe-r)) 0 calc(16px + var(--safe-l));
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    background:rgba(12,13,16,0.92); border-bottom:1px solid var(--line); z-index:40; transition:opacity .25s, transform .25s; }
+  .brand{ display:flex; align-items:center; gap:10px; min-width:0; }
+  .brand img{ height:26px; width:auto; }
+  .brand span{ font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:var(--paper-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tools{ display:flex; align-items:center; gap:4px; }
+
+  .icon-btn{ width:44px; height:44px; border-radius:10px; border:1px solid transparent; background:transparent; color:var(--paper);
+    display:inline-flex; align-items:center; justify-content:center; cursor:pointer; transition:background .15s, color .15s, border-color .15s; flex:0 0 auto; }
+  .icon-btn:hover{ background:rgba(239,233,223,0.08); }
+  .icon-btn:active{ background:rgba(239,233,223,0.14); }
+  .icon-btn:disabled{ opacity:.28; cursor:default; background:transparent; }
+  .icon-btn.on{ color:var(--accent-hi); }
+  .icon-btn svg{ width:22px; height:22px; }
+
+  .stage{ flex:1 1 auto; position:relative; display:flex; overflow:hidden; min-height:0; touch-action:pan-x pan-y; }
+  .stage.zoomed{ overflow:auto; cursor:grab; }
+  .page-frame{ position:relative; margin:auto; flex:0 0 auto; border-radius:6px; overflow:hidden; background:#000;
+    box-shadow:0 24px 70px rgba(0,0,0,0.6); }
+  .page-frame .layer{ position:absolute; inset:0; background-repeat:no-repeat; background-position:center; background-size:100% 100%;
+    opacity:0; transition:opacity .28s ease; }
+  .page-frame .layer.show{ opacity:1; }
   .page-frame .capture-layer{ position:absolute; inset:0; z-index:5; }
+  .spinner{ position:absolute; left:50%; top:50%; width:34px; height:34px; margin:-17px 0 0 -17px; border-radius:50%; z-index:4;
+    border:2px solid rgba(239,233,223,0.15); border-top-color:var(--accent-hi); animation:spin .8s linear infinite; opacity:0; transition:opacity .2s; pointer-events:none; }
+  .page-frame.loading .spinner{ opacity:1; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
 
-  .side-nav{
-    position:absolute; top:50%; transform:translateY(-50%); z-index:20;
-    width:64px; height:64px; border-radius:50%; display:flex; align-items:center; justify-content:center;
-    background:rgba(12,13,16,0.55); border:1px solid var(--line); color:var(--paper);
-    font-size:26px; cursor:pointer; backdrop-filter:blur(4px); transition:all 0.15s ease;
+  .side-nav{ position:absolute; top:50%; transform:translateY(-50%); z-index:20; width:52px; height:52px; border-radius:50%;
+    display:none; align-items:center; justify-content:center; background:rgba(20,21,26,0.7); border:1px solid var(--line-hi); color:var(--paper);
+    cursor:pointer; backdrop-filter:blur(6px); transition:all .15s ease; }
+  .side-nav svg{ width:22px; height:22px; }
+  .side-nav:hover{ border-color:var(--accent-hi); color:var(--accent-hi); }
+  .side-nav:disabled{ opacity:.2; cursor:default; border-color:var(--line); color:var(--paper); }
+  .side-nav.left{ left:calc(14px + var(--safe-l)); } .side-nav.right{ right:calc(14px + var(--safe-r)); }
+
+  .dock{ flex:0 0 auto; position:relative; z-index:40; padding:0 calc(10px + var(--safe-r)) var(--safe-b) calc(10px + var(--safe-l));
+    background:rgba(12,13,16,0.92); border-top:1px solid var(--line); transition:opacity .25s, transform .25s; }
+  .progress{ position:absolute; left:0; right:0; top:-1px; height:2px; background:transparent; }
+  .progress i{ display:block; height:100%; width:0; background:var(--accent-hi); transition:width .25s ease; }
+  .dock-row{ height:var(--dock-h); display:flex; align-items:center; justify-content:center; gap:6px; }
+  .pager{ display:flex; align-items:center; gap:4px; }
+  .counter{ min-width:84px; text-align:center; font-size:13px; letter-spacing:0.12em; color:var(--paper-dim); }
+  .counter b{ color:var(--paper); font-weight:400; }
+  .sep{ width:1px; height:24px; background:var(--line); margin:0 8px; }
+  .zoom-group{ display:flex; align-items:center; gap:2px; }
+  .zoomLevel{ font-size:11px; letter-spacing:0.06em; color:var(--paper-dim); min-width:46px; text-align:center; cursor:pointer; }
+  .dock .spacer{ flex:1; }
+  .dock .left-tools, .dock .right-tools{ flex:1; display:flex; align-items:center; gap:4px; }
+  .dock .right-tools{ justify-content:flex-end; }
+
+  /* Desktop: side arrows on, roomy */
+  @media (min-width:900px) and (min-height:521px){
+    .side-nav{ display:flex; }
   }
-  .side-nav:hover{ border-color:var(--accent); color:var(--accent); background:rgba(12,13,16,0.8); }
-  .side-nav:disabled{ opacity:0.25; cursor:default; }
-  .side-nav:disabled:hover{ border-color:var(--line); color:var(--paper); background:rgba(12,13,16,0.55); }
-  .side-nav.left{ left:16px; }
-  .side-nav.right{ right:16px; }
-
-  .nav{ display:flex; align-items:center; justify-content:center; gap:18px; padding:16px 12px 26px; z-index:10; flex-wrap:wrap; }
-  .nav button{ background:transparent; border:1px solid var(--line); color:var(--paper); width:40px; height:40px; border-radius:50%; cursor:pointer; font-size:16px; }
-  .nav button:hover{ border-color:var(--accent); color:var(--accent); }
-  .nav .counter{ font-size:12px; letter-spacing:0.08em; color:var(--paper-dim); min-width:70px; text-align:center; }
-  .nav .divider{ width:1px; height:22px; background:var(--line); }
-  .nav .zoom-controls{ display:flex; align-items:center; gap:10px; }
-  .nav .zoom-controls button{ width:34px; height:34px; font-size:15px; }
-  .nav .zoomLevel{ font-size:11px; letter-spacing:0.06em; color:var(--paper-dim); min-width:42px; text-align:center; }
-  .nav .jump-controls{ display:flex; align-items:center; gap:8px; }
-  .nav input.pageJump{ width:56px; padding:8px 6px; text-align:center; background:#17181c; border:1px solid #444; color:var(--paper);
-    border-radius:6px; font-size:12px; -webkit-user-select:text; user-select:text; -moz-appearance:textfield; }
-  .nav input.pageJump::-webkit-outer-spin-button, .nav input.pageJump::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
-  .nav .jump-controls button{ width:auto; border-radius:6px; font-size:11px; padding:0 12px; }
-
-  @media (max-width: 640px){
-    .topbar{ padding:10px 14px; font-size:10px; flex-wrap:wrap; gap:4px; }
-    .stage{ padding:10px; }
-    .page-frame{ width:96vw; }
-    .side-nav{ width:44px; height:44px; font-size:18px; }
-    .side-nav.left{ left:6px; } .side-nav.right{ right:6px; }
-    .nav{ gap:10px; padding:12px 8px 20px; }
-    .nav button{ width:36px; height:36px; font-size:14px; }
-    .nav .counter{ min-width:54px; font-size:11px; }
+  /* Phones / small: no zoom buttons (pinch instead) */
+  @media (max-width:899px), (max-height:520px){
+    .zoom-group, .sep.zoom-sep{ display:none; }
+  }
+  @media (max-width:420px){
+    .brand span{ display:none; }
+    .counter{ min-width:70px; font-size:12px; }
   }
 
-  #watermark{ position:fixed; inset:0; pointer-events:none; z-index:30; overflow:hidden; }
+  /* Overlay UI: short landscape screens and fullscreen — bars float over the slide and auto-hide */
+  #viewer.overlay-ui .topbar, #viewer.overlay-ui .dock{ position:absolute; left:0; right:0; }
+  #viewer.overlay-ui .topbar{ top:0; background:linear-gradient(rgba(12,13,16,0.85), rgba(12,13,16,0)); border-bottom:0; }
+  #viewer.overlay-ui .dock{ bottom:0; background:linear-gradient(rgba(12,13,16,0), rgba(12,13,16,0.85)); border-top:0; }
+  #viewer.overlay-ui .progress{ top:auto; bottom:calc(var(--safe-b) + 2px); left:20%; right:20%; background:rgba(239,233,223,0.15); border-radius:2px; }
+  #viewer.overlay-ui.ui-hidden .topbar{ opacity:0; transform:translateY(-100%); pointer-events:none; }
+  #viewer.overlay-ui.ui-hidden .dock{ opacity:0; transform:translateY(100%); pointer-events:none; }
+  #viewer.overlay-ui.ui-hidden .side-nav{ opacity:0; pointer-events:none; }
+  #viewer.overlay-ui .page-frame{ border-radius:0; box-shadow:none; }
+
+  /* Rotate hint */
+  #rotateHint{ position:absolute; left:50%; bottom:calc(var(--dock-h) + var(--safe-b) + 14px); transform:translate(-50%, 10px); z-index:41;
+    display:flex; align-items:center; gap:10px; padding:10px 12px 10px 14px; border-radius:999px; background:rgba(20,21,26,0.95); border:1px solid var(--line-hi);
+    font-family:var(--sans); font-size:13px; color:var(--paper); white-space:nowrap; opacity:0; pointer-events:none; transition:opacity .3s, transform .3s; }
+  #rotateHint.show{ opacity:1; transform:translate(-50%,0); pointer-events:auto; }
+  #rotateHint svg{ width:20px; height:20px; color:var(--accent-hi); animation:tilt 2.4s ease-in-out infinite; }
+  #rotateHint button{ border:0; background:transparent; color:var(--muted); font-size:18px; line-height:1; cursor:pointer; padding:0 2px 0 4px; }
+  @keyframes tilt{ 0%,30%{ transform:rotate(0) } 50%,80%{ transform:rotate(-90deg) } 100%{ transform:rotate(0) } }
+
+  /* Thumbnail grid */
+  #grid{ position:fixed; inset:0; z-index:42; display:none; flex-direction:column; background:rgba(10,11,14,0.97); backdrop-filter:blur(10px); }
+  #grid.open{ display:flex; }
+  .grid-head{ flex:0 0 auto; height:calc(var(--bar-h) + var(--safe-t)); padding:var(--safe-t) calc(12px + var(--safe-r)) 0 calc(18px + var(--safe-l));
+    display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line);
+    font-size:12px; letter-spacing:0.16em; text-transform:uppercase; color:var(--paper-dim); }
+  .grid-body{ flex:1; overflow-y:auto; padding:18px calc(18px + var(--safe-r)) calc(24px + var(--safe-b)) calc(18px + var(--safe-l));
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:16px; align-content:start; }
+  @media (max-width:520px){ .grid-body{ grid-template-columns:1fr 1fr; gap:10px; padding:12px; } }
+  .thumb{ position:relative; display:block; width:100%; height:0; padding:0 0 56.25%; border-radius:6px; overflow:hidden; cursor:pointer; background:#1a1b20 center/cover no-repeat;
+    border:2px solid transparent; transition:border-color .15s, transform .15s; }
+  .thumb:hover{ transform:translateY(-2px); border-color:var(--line-hi); }
+  .thumb.current{ border-color:var(--accent-hi); }
+  .thumb span{ position:absolute; left:6px; bottom:6px; padding:2px 7px; border-radius:4px; background:rgba(12,13,16,0.85); font-size:11px; letter-spacing:.08em; }
+
+  /* Watermark + shield */
+  #watermark{ position:fixed; inset:0; pointer-events:none; z-index:44; overflow:hidden; }
   #watermark .row{ display:flex; white-space:nowrap; transform:rotate(-28deg) scale(1.4); opacity:0.1; font-size:12px;
     letter-spacing:0.06em; color:#b1451c; margin-bottom:56px; }
   #watermark .row span{ margin-right:50px; }
-
-  #shield{ position:fixed; inset:0; z-index:50; display:none; background:rgba(12,13,16,0.9); backdrop-filter: blur(26px);
+  #shield{ position:fixed; inset:0; z-index:50; display:none; background:rgba(12,13,16,0.9); backdrop-filter:blur(26px);
     align-items:center; justify-content:center; text-align:center; padding:24px; }
   #shield p{ color:var(--paper-dim); font-size:13px; letter-spacing:0.06em; text-transform:uppercase; max-width:340px; line-height:1.8; }
-  body.blurred #viewer{ filter: blur(24px); }
+  body.blurred #viewer, body.blurred #grid{ filter:blur(24px); }
 
   ::selection{ background:transparent; }
   @media print{ html, body { display:none !important; } }
+  @media (prefers-reduced-motion:reduce){ *{ transition:none !important; animation:none !important; } }
 </style>
 </head>
 <body>
 
 <div id="gate">
-  <div class="reel"></div>
-  <img src="images/logo.png" alt="IdeaRoute Films" class="logo">
-  <div class="sub">Film Pitch Deck Access | © 2026 IdeaRoute Films | For Consideration Only</div>
-  <input type="password" id="pwInput" placeholder="Enter your access code" autocomplete="off">
-  <br>
-  <button onclick="checkPassword()">Enter</button>
-  <div class="err" id="pwError"></div>
-  <div class="hint">This deck is confidential and shared for consideration only.<br>Access is logged, IP-stamped, and every page is watermarked.<br>Do not forward this link or access code.</div>
+  <img src="images/logo.png" alt="Hardy Boys" class="logo">
+  <div class="panel">
+    <p class="sub"><b>Film Pitch Deck</b> · IdeaRoute Films<br>For consideration only</p>
+    <form id="gateForm" class="field-wrap" style="width:100%" autocomplete="off" onsubmit="checkPassword(event)">
+      <div class="field">
+        <input type="password" id="pwInput" placeholder="Access code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Access code">
+        <button type="button" id="pwToggle" aria-label="Show access code" onclick="togglePwVisibility()">
+          <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <button type="submit" id="enterBtn">Enter</button>
+    </form>
+    <div class="err" id="pwError" role="alert"></div>
+    <p class="hint">This deck is confidential. Access is logged, IP-stamped and every page is watermarked. Please do not forward this link or access code.</p>
+  </div>
 </div>
 
 <div id="watermark"></div>
 <div id="shield"><p>Content hidden while window is not in focus.<br>Return to this tab to continue reading.</p></div>
 
 <div id="viewer">
-  <div class="topbar">
-    <span class="title"><img src="images/logo.png" alt="IdeaRoute Films" class="logo"> <span style="color:var(--paper-dim)">/// Film Pitch Deck</span></span>
-    
-    <div style="display:flex; align-items:center; gap:16px;">
-      <!-- Sound Toggle Button -->
-      <button id="audioBtn" onclick="toggleAudio()" style="background:transparent; border:1px solid var(--line); color:var(--paper-dim); border-radius:4px; padding:4px 10px; cursor:pointer; font-size:11px; font-family:var(--mono); text-transform:uppercase;">🔊 Sound: ON</button>
-      <span class="viewer-id" id="viewerIdLabel"></span>
+  <header class="topbar">
+    <div class="brand"><img src="images/logo.png" alt="Hardy Boys"><span>Film Pitch Deck</span></div>
+    <div class="tools">
+      <button class="icon-btn" id="audioBtn" onclick="toggleAudio()" aria-label="Mute music" title="Music (M)"></button>
+      <button class="icon-btn" id="fsBtn" onclick="toggleFullscreen()" aria-label="Full screen" title="Full screen (F)"></button>
     </div>
-  </div>
+  </header>
 
-  <div class="stage">
-    <button class="side-nav left" id="sideLeft" onclick="prevPage()" aria-label="Previous page">&#8592;</button>
-    <div class="page-frame" id="pageFrame"><div class="capture-layer"></div></div>
-    <button class="side-nav right" id="sideRight" onclick="nextPage()" aria-label="Next page">&#8594;</button>
-  </div>
-  
-  <div class="nav">
-    <div class="jump-controls">
-      <input type="number" id="pageJumpInput" class="pageJump" min="1" placeholder="Pg">
-      <button onclick="jumpToPage()">Go</button>
+  <main class="stage" id="stage">
+    <button class="side-nav left" id="sideLeft" onclick="prevPage()" aria-label="Previous slide">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="page-frame" id="pageFrame">
+      <div class="layer" id="layerA"></div>
+      <div class="layer" id="layerB"></div>
+      <div class="spinner"></div>
+      <div class="capture-layer" id="captureLayer"></div>
     </div>
-    <span class="counter" id="counter">1 / 1</span>
-    <div class="divider"></div>
-    <div class="zoom-controls">
-      <button onclick="zoomOut()" aria-label="Zoom out">&#8722;</button>
-      <span class="zoomLevel" id="zoomLevel">100%</span>
-      <button onclick="zoomIn()" aria-label="Zoom in">&#43;</button>
-      <button onclick="zoomReset()" style="width:auto;border-radius:6px;font-size:11px;padding:0 10px;">Reset</button>
+    <button class="side-nav right" id="sideRight" onclick="nextPage()" aria-label="Next slide">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+
+    <div id="rotateHint" role="status">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+      Turn your phone for a bigger view
+      <button onclick="hideRotateHint(true)" aria-label="Dismiss">×</button>
     </div>
-  </div>
+  </main>
+
+  <footer class="dock">
+    <div class="progress"><i id="progressBar"></i></div>
+    <div class="dock-row">
+      <div class="left-tools">
+        <button class="icon-btn" onclick="openGrid()" aria-label="All slides" title="All slides (G)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>
+        </button>
+      </div>
+      <div class="pager">
+        <button class="icon-btn" id="prevBtn" onclick="prevPage()" aria-label="Previous slide">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <span class="counter" id="counter" aria-live="polite"><b>01</b> / 19</span>
+        <button class="icon-btn" id="nextBtn" onclick="nextPage()" aria-label="Next slide">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+      <div class="right-tools">
+        <div class="zoom-group">
+          <button class="icon-btn" onclick="zoomOut()" aria-label="Zoom out" title="Zoom out (−)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8 11h6"/></svg>
+          </button>
+          <span class="zoomLevel" id="zoomLevel" onclick="zoomReset()" title="Reset zoom (0)">100%</span>
+          <button class="icon-btn" onclick="zoomIn()" aria-label="Zoom in" title="Zoom in (+)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8 11h6M11 8v6"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </footer>
 </div>
 
-<!-- Looping Background Audio Bed (Correct HTML Placement) -->
-<audio id="bgAudio" src="audio/ost.mp3" loop preload="auto"></audio>
+<div id="grid" role="dialog" aria-label="All slides">
+  <div class="grid-head">
+    <span>All slides</span>
+    <button class="icon-btn" onclick="closeGrid()" aria-label="Close">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="grid-body" id="gridBody"></div>
+</div>
+
+<audio id="bgAudio" src="audio/ost.mp3" loop preload="none"></audio>
 
 <script>
 /* =====================================================================
    CONFIG
    ===================================================================== */
-
 const TOTAL_PAGES = 19;
-
-function pagePath(n){
-  return "images/page_" + String(n).padStart(2, "0") + ".png";
-}
+function pagePath(n){ return "images/page_" + String(n).padStart(2, "0") + ".png"; }
 
 // SHA-256 hash of the shared access code (the code itself is not stored here).
 const ACCESS_HASH = "f71de4743b7f4176a900474014a55f6ac6406eea675007e065c22709ea1fcbef";
 const VIEWER_LABEL = "IdeaRoute Films";
 const VIEWER_NOTE  = "CONFIDENTIAL — FOR CONSIDERATION ONLY";
-
 /* ===================================================================== */
 
-const gate = document.getElementById('gate');
-const pwError = document.getElementById('pwError');
-const viewer = document.getElementById('viewer');
+const $ = id => document.getElementById(id);
+const gate = $('gate'), viewer = $('viewer'), stage = $('stage'), pageFrame = $('pageFrame');
+const ICONS = {
+  soundOn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13"/></svg>',
+  soundOff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>',
+  fsEnter:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+  fsExit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
+  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff:'<path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0112 5c6.5 0 10 7 10 7a17 17 0 01-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 005.4-1.6"/><path d="M9.9 9.9a3 3 0 004.2 4.2"/>'
+};
 
-// Old personalised links (?id=...) are retired: show an expired notice instead of the gate.
+/* ---------- Gate ---------- */
 if(new URLSearchParams(window.location.search).has('id')){
-  gate.innerHTML = '<img src="images/logo.png" alt="IdeaRoute Films" class="logo"><div style="color:#b1451c;max-width:360px;font-size:14px;line-height:1.7;">This link has expired.<br>Please request the current link from IdeaRoute Films.</div>';
-} else {
-  document.getElementById('pwInput').addEventListener('keydown', e => { if(e.key === 'Enter') checkPassword(); });
+  // Old personalised links (?id=...) are retired.
+  gate.innerHTML = '<img src="images/logo.png" alt="Hardy Boys" class="logo"><div style="color:#e0662c;max-width:360px;font-size:14px;line-height:1.7;">This link has expired.<br>Please request the current link from IdeaRoute Films.</div>';
 }
 
 async function sha256(text){
@@ -181,171 +309,299 @@ async function sha256(text){
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
 }
 
-async function checkPassword(){
-  const val = document.getElementById('pwInput').value;
+function togglePwVisibility(){
+  const inp = $('pwInput'), show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  $('eyeIcon').innerHTML = show ? ICONS.eyeOff : ICONS.eye;
+  $('pwToggle').setAttribute('aria-label', show ? 'Hide access code' : 'Show access code');
+  inp.focus();
+}
+
+async function checkPassword(e){
+  if(e) e.preventDefault();
+  const inp = $('pwInput'), btn = $('enterBtn'), err = $('pwError');
+  const val = inp.value.trim();
+  if(!val){ err.textContent = "Please enter your access code."; inp.focus(); return; }
+  btn.disabled = true; btn.textContent = 'Checking…'; err.textContent = '';
   const hash = await sha256(val);
-  if(hash === ACCESS_HASH){ unlock(); }
-  else { pwError.textContent = "Incorrect access code."; }
+  if(hash === ACCESS_HASH){ unlock(); return; }
+  btn.disabled = false; btn.textContent = 'Enter';
+  err.textContent = "That access code isn't right. Please try again.";
+  const f = document.querySelector('#gate .field');
+  f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
+  inp.select();
 }
 
-/* ---------- Audio Bed Controls ---------- */
-const bgAudio = document.getElementById('bgAudio');
-const audioBtn = document.getElementById('audioBtn');
-
-function startAudio() {
-  if (bgAudio) {
-    bgAudio.volume = 0.25; // Subtle ambient volume (25%)
-    bgAudio.play().catch(err => {
-      console.log("Audio play prevented or file missing:", err);
-    });
-  }
+/* ---------- Audio ---------- */
+const bgAudio = $('bgAudio'), audioBtn = $('audioBtn');
+function setAudioIcon(){
+  const on = !bgAudio.paused;
+  audioBtn.innerHTML = on ? ICONS.soundOn : ICONS.soundOff;
+  audioBtn.classList.toggle('on', !on);
+  audioBtn.setAttribute('aria-label', on ? 'Mute music' : 'Play music');
 }
-
-function toggleAudio() {
-  if (!bgAudio) return;
-  if (bgAudio.paused) {
-    bgAudio.play();
-    audioBtn.textContent = "🔊 Sound: ON";
-    audioBtn.style.color = "var(--paper-dim)";
-    audioBtn.style.borderColor = "var(--line)";
-  } else {
-    bgAudio.pause();
-    audioBtn.textContent = "🔇 Sound: OFF";
-    audioBtn.style.color = "var(--accent)";
-    audioBtn.style.borderColor = "var(--accent)";
-  }
+function startAudio(){
+  bgAudio.volume = 0.25;
+  bgAudio.play().catch(()=>{}).finally(setAudioIcon);
 }
+function toggleAudio(){
+  if(bgAudio.paused) bgAudio.play().catch(()=>{}).finally(setAudioIcon);
+  else { bgAudio.pause(); setAudioIcon(); }
+}
+bgAudio.addEventListener('play', setAudioIcon); bgAudio.addEventListener('pause', setAudioIcon);
 
+/* ---------- Unlock ---------- */
 async function unlock(){
   gate.style.display = 'none';
-  viewer.style.display = 'flex';
-  document.getElementById('viewerIdLabel').textContent = VIEWER_LABEL + ' · ' + VIEWER_NOTE;
-  
-  // Start audio on password unlock
+  document.body.classList.add('viewing');
+  setAudioIcon(); setFsIcon();
   startAudio();
-
-  await buildWatermark();
+  updateLayoutMode();
+  fit();
+  renderPage(1, true);
+  buildGrid();
   attachProtections();
-  applyZoom();
-  currentPage = 1;
-  renderPage(1);
+  showUI();
+  maybeShowRotateHint();
+  buildWatermark();
 }
 
-/* ---------- Watermark: viewer identity + IP + session timestamp ---------- */
+/* ---------- Watermark ---------- */
 async function buildWatermark(){
   let ip = 'IP unavailable';
-  try{
-    const res = await fetch('https://api.ipify.org?format=json');
-    const data = await res.json();
-    ip = data.ip;
-  }catch(e){}
-
-  const stamp = VIEWER_LABEL + '  ·  ' + VIEWER_NOTE + '  ·  IP ' + ip +
-                '  ·  ' + new Date().toISOString().slice(0,16).replace('T',' ') + '  ·  CONFIDENTIAL';
-  const wmContainer = document.getElementById('watermark');
-  for(let i=0;i<14;i++){
-    const row = document.createElement('div');
-    row.className = 'row';
-    for(let j=0;j<6;j++){
-      const span = document.createElement('span');
-      span.textContent = stamp;
-      row.appendChild(span);
-    }
-    wmContainer.appendChild(row);
+  try{ const res = await fetch('https://api.ipify.org?format=json'); ip = (await res.json()).ip; }catch(e){}
+  const stamp = VIEWER_LABEL + '  ·  ' + VIEWER_NOTE + '  ·  IP ' + ip + '  ·  ' + new Date().toISOString().slice(0,16).replace('T',' ');
+  const wm = $('watermark');
+  for(let i=0;i<16;i++){
+    const row = document.createElement('div'); row.className = 'row';
+    for(let j=0;j<6;j++){ const s = document.createElement('span'); s.textContent = stamp; row.appendChild(s); }
+    wm.appendChild(row);
   }
 }
 
-/* ---------- Page navigation ---------- */
-let currentPage = 1;
-const pageFrame = document.getElementById('pageFrame');
-const counter = document.getElementById('counter');
-const sideLeft = document.getElementById('sideLeft');
-const sideRight = document.getElementById('sideRight');
-
-function renderPage(num){
-  pageFrame.style.backgroundImage = `url("${pagePath(num)}")`;
-  counter.textContent = num + ' / ' + TOTAL_PAGES;
-  sideLeft.disabled = (num <= 1);
-  sideRight.disabled = (num >= TOTAL_PAGES);
+/* ---------- Slides ---------- */
+let currentPage = 1, activeLayer = 'A', renderToken = 0;
+const cache = {};
+function loadImage(n){
+  if(!cache[n]) cache[n] = new Promise(res => { const im = new Image(); im.onload = im.onerror = () => res(); im.src = pagePath(n); });
+  return cache[n];
 }
-function nextPage(){ if(currentPage < TOTAL_PAGES){ currentPage++; renderPage(currentPage); } }
-function prevPage(){ if(currentPage > 1){ currentPage--; renderPage(currentPage); } }
+function preloadAround(n){ [n+1, n-1, n+2].forEach(k => { if(k>=1 && k<=TOTAL_PAGES) loadImage(k); }); }
 
-function jumpToPage(){
-  const input = document.getElementById('pageJumpInput');
-  let target = parseInt(input.value, 10);
-  if(isNaN(target)) return;
-  target = Math.max(1, Math.min(TOTAL_PAGES, target));
-  currentPage = target;
-  renderPage(currentPage);
-  input.value = '';
+function renderPage(num, instant){
+  num = Math.max(1, Math.min(TOTAL_PAGES, num));
+  currentPage = num;
+  const token = ++renderToken;
+  const pad = String(num).padStart(2,'0');
+  $('counter').innerHTML = '<b>' + pad + '</b> / ' + TOTAL_PAGES;
+  $('progressBar').style.width = (num / TOTAL_PAGES * 100) + '%';
+  $('prevBtn').disabled = $('sideLeft').disabled = (num <= 1);
+  $('nextBtn').disabled = $('sideRight').disabled = (num >= TOTAL_PAGES);
+  const spinTimer = setTimeout(() => pageFrame.classList.add('loading'), 180);
+  loadImage(num).then(() => {
+    clearTimeout(spinTimer); pageFrame.classList.remove('loading');
+    if(token !== renderToken) return;
+    const next = activeLayer === 'A' ? 'B' : 'A';
+    const inEl = $('layer' + next), outEl = $('layer' + activeLayer);
+    inEl.style.backgroundImage = 'url("' + pagePath(num) + '")';
+    if(instant){ inEl.style.transition = 'none'; outEl.style.transition = 'none'; }
+    inEl.classList.add('show'); outEl.classList.remove('show');
+    if(instant){ void inEl.offsetWidth; inEl.style.transition = ''; outEl.style.transition = ''; }
+    activeLayer = next;
+    preloadAround(num);
+  });
+  document.querySelectorAll('.thumb').forEach(t => t.classList.toggle('current', +t.dataset.page === num));
 }
-document.getElementById('pageJumpInput')?.addEventListener('keydown', e => {
-  if(e.key === 'Enter') jumpToPage();
-});
+function nextPage(){ if(currentPage < TOTAL_PAGES){ if(zoom > 1) zoomReset(); renderPage(currentPage + 1); } }
+function prevPage(){ if(currentPage > 1){ if(zoom > 1) zoomReset(); renderPage(currentPage - 1); } }
+function goTo(n){ if(zoom > 1) zoomReset(); renderPage(n); }
 
-/* ---------- Responsive sizing + zoom ---------- */
+/* ---------- Sizing + zoom ---------- */
 let zoom = 1;
-const ZOOM_MIN = 0.6, ZOOM_MAX = 2.5, ZOOM_STEP = 0.2;
-
-function isMobileWidth(){ return window.innerWidth <= 640; }
-
-function baseWidthPx(){
-  const vw = window.innerWidth;
-  const cap = isMobileWidth() ? vw * 0.96 : Math.min(vw * 0.92, 1100);
-  return cap;
+const ZOOM_MIN = 1, ZOOM_MAX = 3, ZOOM_STEP = 0.25;
+function fit(){
+  const overlay = viewer.classList.contains('overlay-ui');
+  const desktopArrows = window.matchMedia('(min-width:900px) and (min-height:521px)').matches && !overlay;
+  const padX = overlay ? 0 : (desktopArrows ? 84 : (window.innerWidth <= 640 ? 0 : 16));
+  const padY = overlay ? 0 : (window.innerWidth <= 640 ? 0 : 20);
+  const availW = Math.max(100, stage.clientWidth - padX * 2);
+  const availH = Math.max(60, stage.clientHeight - padY * 2);
+  const baseW = Math.min(availW, availH * 16 / 9);
+  const w = Math.round(baseW * zoom), h = Math.round(baseW * 9 / 16 * zoom);
+  pageFrame.style.width = w + 'px'; pageFrame.style.height = h + 'px';
+  stage.classList.toggle('zoomed', zoom > 1);
+  pageFrame.style.borderRadius = (window.innerWidth <= 640 || overlay) ? '0' : '';
+  $('zoomLevel').textContent = Math.round(zoom * 100) + '%';
 }
-
-function applyZoom(){
-  const width = baseWidthPx() * zoom;
-  pageFrame.style.width = width + 'px';
-  document.getElementById('zoomLevel').textContent = Math.round(zoom * 100) + '%';
+function setZoom(z, cx, cy){
+  const old = zoom; z = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
+  if(z === old) return;
+  // keep the point under (cx,cy) — default the stage centre — in place
+  const r = stage.getBoundingClientRect();
+  const px = (cx ?? r.left + r.width/2) - r.left, py = (cy ?? r.top + r.height/2) - r.top;
+  const fx = (stage.scrollLeft + px) / Math.max(1, stage.scrollWidth), fy = (stage.scrollTop + py) / Math.max(1, stage.scrollHeight);
+  zoom = z; fit();
+  stage.scrollLeft = fx * stage.scrollWidth - px; stage.scrollTop = fy * stage.scrollHeight - py;
 }
+function zoomIn(){ setZoom(+(zoom + ZOOM_STEP).toFixed(2)); }
+function zoomOut(){ setZoom(+(zoom - ZOOM_STEP).toFixed(2)); }
+function zoomReset(){ zoom = 1; fit(); stage.scrollLeft = stage.scrollTop = 0; }
 
-function zoomIn(){ zoom = Math.min(ZOOM_MAX, +(zoom + ZOOM_STEP).toFixed(2)); applyZoom(); }
-function zoomOut(){ zoom = Math.max(ZOOM_MIN, +(zoom - ZOOM_STEP).toFixed(2)); applyZoom(); }
-function zoomReset(){ zoom = 1; applyZoom(); }
+/* ---------- Layout mode: overlay bars on short landscape + fullscreen ---------- */
+function isFullscreen(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function updateLayoutMode(){
+  const short = window.matchMedia('(orientation:landscape) and (max-height:520px)').matches;
+  viewer.classList.toggle('overlay-ui', short || isFullscreen());
+}
+let uiTimer;
+function showUI(){
+  viewer.classList.remove('ui-hidden');
+  clearTimeout(uiTimer);
+  if(viewer.classList.contains('overlay-ui')) uiTimer = setTimeout(() => { if(!$('grid').classList.contains('open')) viewer.classList.add('ui-hidden'); }, 2800);
+}
+function toggleUI(){
+  if(viewer.classList.contains('ui-hidden')) showUI();
+  else if(viewer.classList.contains('overlay-ui')){ clearTimeout(uiTimer); viewer.classList.add('ui-hidden'); }
+}
+['mousemove','keydown'].forEach(ev => document.addEventListener(ev, () => { if(document.body.classList.contains('viewing')) showUI(); }));
 
-let lastWheelTurn = 0;
-document.addEventListener('wheel', function(e){
-  if(!viewer.style.display || viewer.style.display === 'none') return;
-  if(e.ctrlKey || e.metaKey){
-    e.preventDefault();
-    if(e.deltaY < 0) zoomIn(); else zoomOut();
-    return;
+/* ---------- Fullscreen ---------- */
+const fsSupported = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+function setFsIcon(){
+  const btn = $('fsBtn');
+  if(!fsSupported){ btn.style.display = 'none'; return; }
+  btn.innerHTML = isFullscreen() ? ICONS.fsExit : ICONS.fsEnter;
+  btn.setAttribute('aria-label', isFullscreen() ? 'Exit full screen' : 'Full screen');
+}
+function toggleFullscreen(){
+  if(!fsSupported) return;
+  const el = document.documentElement;
+  if(isFullscreen()){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+  else {
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    Promise.resolve(req.call(el)).then(() => {
+      if(window.innerWidth <= 900 && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(()=>{});
+    }).catch(()=>{});
   }
+}
+['fullscreenchange','webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { setFsIcon(); updateLayoutMode(); fit(); showUI(); }));
+
+/* ---------- Rotate hint (phones held upright) ---------- */
+let rotateDismissed = false;
+function maybeShowRotateHint(){
+  try{ rotateDismissed = rotateDismissed || sessionStorage.getItem('hb-rotate') === '1'; }catch(e){}
+  const portraitPhone = window.matchMedia('(orientation:portrait) and (max-width:640px)').matches;
+  if(portraitPhone && !rotateDismissed){
+    $('rotateHint').classList.add('show');
+    setTimeout(() => hideRotateHint(false), 6000);
+  } else hideRotateHint(false);
+}
+function hideRotateHint(remember){
+  $('rotateHint').classList.remove('show');
+  if(remember){ rotateDismissed = true; try{ sessionStorage.setItem('hb-rotate','1'); }catch(e){} }
+}
+
+/* ---------- Thumbnail grid ---------- */
+function buildGrid(){
+  const body = $('gridBody');
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    entries.forEach(en => { if(en.isIntersecting){ const t = en.target; t.style.backgroundImage = 'url("' + pagePath(+t.dataset.page) + '")'; io.unobserve(t); } });
+  }, { root: body, rootMargin: '200px' }) : null;
+  for(let i=1;i<=TOTAL_PAGES;i++){
+    const b = document.createElement('button');
+    b.className = 'thumb' + (i === currentPage ? ' current' : ''); b.dataset.page = i;
+    b.setAttribute('aria-label', 'Go to slide ' + i);
+    b.innerHTML = '<span>' + String(i).padStart(2,'0') + '</span>';
+    b.onclick = () => { closeGrid(); goTo(i); };
+    body.appendChild(b);
+    if(io) io.observe(b); else b.style.backgroundImage = 'url("' + pagePath(i) + '")';
+  }
+}
+function openGrid(){
+  $('grid').classList.add('open'); clearTimeout(uiTimer);
+  const cur = document.querySelector('.thumb.current'); if(cur) cur.scrollIntoView({ block:'center' });
+}
+function closeGrid(){ $('grid').classList.remove('open'); showUI(); }
+
+/* ---------- Pointer: tap zones, swipe, pinch, drag-to-pan ---------- */
+const cap = $('captureLayer');
+cap.addEventListener('click', e => {
+  if(zoom > 1 || suppressClick) return;
+  const r = pageFrame.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
+  const overlay = viewer.classList.contains('overlay-ui');
+  if(x < 0.3) prevPage();
+  else if(x > 0.7) nextPage();
+  else if(overlay) toggleUI();
+  else nextPage();
+});
+cap.addEventListener('mousemove', e => {
+  if(zoom > 1){ cap.style.cursor = ''; return; }
+  const r = pageFrame.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
+  cap.style.cursor = (x < 0.3 && currentPage > 1) || (x >= 0.3 && currentPage < TOTAL_PAGES) ? 'pointer' : 'default';
+});
+cap.addEventListener('dblclick', e => { e.preventDefault(); if(zoom > 1) zoomReset(); else setZoom(2, e.clientX, e.clientY); });
+
+let tStart = null, pinch = null, suppressClick = false, lastTap = 0;
+stage.addEventListener('touchstart', e => {
+  if(e.touches.length === 2){
+    const [a,b] = e.touches;
+    pinch = { d: Math.hypot(a.clientX-b.clientX, a.clientY-b.clientY), z: zoom, cx:(a.clientX+b.clientX)/2, cy:(a.clientY+b.clientY)/2 };
+    tStart = null;
+  } else if(e.touches.length === 1){
+    tStart = { x:e.touches[0].clientX, y:e.touches[0].clientY, t:Date.now() };
+  }
+}, { passive:true });
+stage.addEventListener('touchmove', e => {
+  if(pinch && e.touches.length === 2){
+    e.preventDefault();
+    const [a,b] = e.touches;
+    const d = Math.hypot(a.clientX-b.clientX, a.clientY-b.clientY);
+    setZoom(pinch.z * d / pinch.d, pinch.cx, pinch.cy);
+  }
+}, { passive:false });
+stage.addEventListener('touchend', e => {
+  if(pinch){ if(e.touches.length < 2){ pinch = null; if(zoom < 1.05) zoomReset(); suppressClick = true; setTimeout(()=>suppressClick=false, 350); } return; }
+  if(!tStart) return;
+  const t = e.changedTouches[0], dx = t.clientX - tStart.x, dy = t.clientY - tStart.y;
+  if(zoom <= 1 && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4){
+    suppressClick = true; setTimeout(()=>suppressClick=false, 350);
+    if(dx < 0) nextPage(); else prevPage();
+  } else if(Math.abs(dx) < 10 && Math.abs(dy) < 10){
+    const now = Date.now();
+    if(now - lastTap < 300){ // double-tap zoom
+      suppressClick = true; setTimeout(()=>suppressClick=false, 350);
+      if(zoom > 1) zoomReset(); else setZoom(2, t.clientX, t.clientY);
+      lastTap = 0;
+    } else lastTap = now;
+  }
+  tStart = null;
+}, { passive:true });
+
+// Desktop drag-to-pan when zoomed
+let drag = null;
+stage.addEventListener('mousedown', e => { if(zoom > 1 && e.button === 0){ drag = { x:e.clientX, y:e.clientY, sl:stage.scrollLeft, st:stage.scrollTop, moved:false }; stage.style.cursor = 'grabbing'; } });
+window.addEventListener('mousemove', e => { if(!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if(Math.abs(dx)+Math.abs(dy) > 3) drag.moved = true; stage.scrollLeft = drag.sl - dx; stage.scrollTop = drag.st - dy; });
+window.addEventListener('mouseup', () => { if(drag){ stage.style.cursor = ''; drag = null; } });
+
+// Mouse wheel: ctrl/cmd = zoom, otherwise flip slides when not zoomed
+let lastWheelTurn = 0;
+document.addEventListener('wheel', e => {
+  if(!document.body.classList.contains('viewing') || $('grid').classList.contains('open')) return;
+  if(e.ctrlKey || e.metaKey){ e.preventDefault(); setZoom(zoom * (e.deltaY < 0 ? 1.15 : 1/1.15), e.clientX, e.clientY); return; }
   if(zoom <= 1){
     const now = Date.now();
-    if(now - lastWheelTurn < 450) return;
-    if(Math.abs(e.deltaY) < 25) return;
+    if(now - lastWheelTurn < 450 || Math.abs(e.deltaY) < 25) return;
     lastWheelTurn = now;
     if(e.deltaY > 0) nextPage(); else prevPage();
   }
 }, { passive:false });
 
-let touchStartX = 0, touchStartY = 0;
-document.addEventListener('touchstart', function(e){
-  if(!viewer.style.display || viewer.style.display === 'none') return;
-  touchStartX = e.changedTouches[0].screenX;
-  touchStartY = e.changedTouches[0].screenY;
-}, { passive:true });
-
-document.addEventListener('touchend', function(e){
-  if(!viewer.style.display || viewer.style.display === 'none') return;
-  const dx = e.changedTouches[0].screenX - touchStartX;
-  const dy = e.changedTouches[0].screenY - touchStartY;
-  if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5){
-    if(dx < 0) nextPage(); else prevPage();
-  }
-}, { passive:true });
-
 let resizeTimer;
-window.addEventListener('resize', () => {
-  clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(applyZoom, 120);
-});
+function onResize(){ clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { updateLayoutMode(); fit(); showUI(); maybeShowRotateHint(); }, 100); }
+window.addEventListener('resize', onResize);
+window.addEventListener('orientationchange', onResize);
 
-/* ---------- Protections ---------- */
+/* ---------- Keyboard + protections ---------- */
 function attachProtections(){
   document.addEventListener('contextmenu', e => e.preventDefault());
   document.addEventListener('selectstart', e => e.preventDefault());
@@ -354,15 +610,26 @@ function attachProtections(){
 
   document.addEventListener('keydown', function(e){
     const k = e.key ? e.key.toLowerCase() : '';
-    if(k === 'arrowright') nextPage();
-    if(k === 'arrowleft') prevPage();
-    if(k === '+' || k === '=') zoomIn();
-    if(k === '-' || k === '_') zoomOut();
-    if(k === '0') zoomReset();
+    const mod = e.ctrlKey || e.metaKey || e.altKey;
     const blockedCombo = (e.ctrlKey || e.metaKey) && ['s','p','c','u'].includes(k);
     const devtoolsKey = k === 'f12' || ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i','j','c'].includes(k));
-    if(blockedCombo || devtoolsKey) e.preventDefault();
-    if(k === 'printscreen') showShield(1200);
+    if(blockedCombo || devtoolsKey){ e.preventDefault(); return; }
+    if(k === 'printscreen'){ showShield(1200); return; }
+    if(mod) return;
+    if($('grid').classList.contains('open')){ if(k === 'escape' || k === 'g') closeGrid(); return; }
+    switch(k){
+      case 'arrowright': case 'pagedown': case ' ': e.preventDefault(); nextPage(); break;
+      case 'arrowleft': case 'pageup': e.preventDefault(); prevPage(); break;
+      case 'home': e.preventDefault(); goTo(1); break;
+      case 'end': e.preventDefault(); goTo(TOTAL_PAGES); break;
+      case '+': case '=': zoomIn(); break;
+      case '-': case '_': zoomOut(); break;
+      case '0': zoomReset(); break;
+      case 'f': toggleFullscreen(); break;
+      case 'm': toggleAudio(); break;
+      case 'g': openGrid(); break;
+      case 'escape': if(zoom > 1) zoomReset(); break;
+    }
   });
 
   window.addEventListener('blur', () => showShield());
@@ -371,22 +638,17 @@ function attachProtections(){
 
   let devtoolsWarned = false;
   setInterval(function(){
+    if(isFullscreen()) return;
     const threshold = 160;
-    const widthGap = window.outerWidth - window.innerWidth > threshold;
-    const heightGap = window.outerHeight - window.innerHeight > threshold;
-    if((widthGap || heightGap) && !devtoolsWarned){ devtoolsWarned = true; showShield(); }
+    const gap = window.outerWidth - window.innerWidth > threshold || window.outerHeight - window.innerHeight > threshold;
+    if(gap && !devtoolsWarned){ devtoolsWarned = true; showShield(); }
   }, 1000);
-
-  function showShield(autoHideMs){
-    document.body.classList.add('blurred');
-    document.getElementById('shield').style.display = 'flex';
-    if(autoHideMs) setTimeout(hideShield, autoHideMs);
-  }
-  function hideShield(){
-    document.body.classList.remove('blurred');
-    document.getElementById('shield').style.display = 'none';
-  }
 }
+function showShield(autoHideMs){
+  document.body.classList.add('blurred'); $('shield').style.display = 'flex';
+  if(autoHideMs) setTimeout(hideShield, autoHideMs);
+}
+function hideShield(){ document.body.classList.remove('blurred'); $('shield').style.display = 'none'; }
 </script>
 </body>
 </html>
