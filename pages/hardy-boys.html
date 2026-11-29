@@ -105,7 +105,7 @@
   <br>
   <button onclick="checkPassword()">Enter</button>
   <div class="err" id="pwError"></div>
-  <div class="hint">This link and access code are issued to a single recipient.<br>Access is logged, IP-stamped, and every page is individually watermarked.<br>Do not forward this link or code.</div>
+  <div class="hint">This deck is confidential and shared for consideration only.<br>Access is logged, IP-stamped, and every page is watermarked.<br>Do not forward this link or access code.</div>
 </div>
 
 <div id="watermark"></div>
@@ -158,39 +158,18 @@ function pagePath(n){
   return "images/page_" + String(n).padStart(2, "0") + ".png";
 }
 
-const PRODUCERS = {
-  "nadeesha": {
-    name: "Nadeesha Hemamali",
-    email: "NADEESHA HEMAMALI — CONFIDENTIAL — PREPARED FOR READ ONLY",
-    passwordHash: "f34e6570c54ab223a2e993a589b756bdc0a2532e8c176e9eb5a659e3fc449364" // password: n1d235ha
-  },
-  "nadeeshah": {
-    name: "Nadeesha Hemamali",
-    email: "NADEESHA HEMAMALI — CONFIDENTIAL — PREPARED FOR READ ONLY",
-    passwordHash: "f34e6570c54ab223a2e993a589b756bdc0a2532e8c176e9eb5a659e3fc449364" // password: n1d235ha
-  },
-  "demo": {
-    name: "Demo Reader",
-    email: "CONFIDENTIAL — PREPARED FOR READ ONLY",
-    passwordHash: "0ead2060b65992dca4769af601a1b3a35ef38cfad2c2c465bb160ea764157c5d" // password: demo1234
-  }
-};
+// SHA-256 hash of the shared access code (the code itself is not stored here).
+const ACCESS_HASH = "f71de4743b7f4176a900474014a55f6ac6406eea675007e065c22709ea1fcbef";
+const VIEWER_LABEL = "IdeaRoute Films";
+const VIEWER_NOTE  = "CONFIDENTIAL — FOR CONSIDERATION ONLY";
 
 /* ===================================================================== */
-
-const params = new URLSearchParams(window.location.search);
-const id = (params.get('id') || '').trim();
-const record = PRODUCERS[id];
 
 const gate = document.getElementById('gate');
 const pwError = document.getElementById('pwError');
 const viewer = document.getElementById('viewer');
 
-if(!record){
-  gate.innerHTML = '<div style="color:#b1451c;max-width:360px;font-size:14px;line-height:1.7;">This link is not recognized.<br>Please request a valid personalized link from IdeaRoute Films.</div>';
-} else {
-  document.getElementById('pwInput').addEventListener('keydown', e => { if(e.key === 'Enter') checkPassword(); });
-}
+document.getElementById('pwInput').addEventListener('keydown', e => { if(e.key === 'Enter') checkPassword(); });
 
 async function sha256(text){
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
@@ -200,7 +179,7 @@ async function sha256(text){
 async function checkPassword(){
   const val = document.getElementById('pwInput').value;
   const hash = await sha256(val);
-  if(hash === record.passwordHash){ unlock(); }
+  if(hash === ACCESS_HASH){ unlock(); }
   else { pwError.textContent = "Incorrect access code."; }
 }
 
@@ -235,7 +214,7 @@ function toggleAudio() {
 async function unlock(){
   gate.style.display = 'none';
   viewer.style.display = 'flex';
-  document.getElementById('viewerIdLabel').textContent = record.name + ' · ' + record.email;
+  document.getElementById('viewerIdLabel').textContent = VIEWER_LABEL + ' · ' + VIEWER_NOTE;
   
   // Start audio on password unlock
   startAudio();
@@ -256,7 +235,7 @@ async function buildWatermark(){
     ip = data.ip;
   }catch(e){}
 
-  const stamp = record.name + '  ·  ' + record.email + '  ·  IP ' + ip +
+  const stamp = VIEWER_LABEL + '  ·  ' + VIEWER_NOTE + '  ·  IP ' + ip +
                 '  ·  ' + new Date().toISOString().slice(0,16).replace('T',' ') + '  ·  CONFIDENTIAL';
   const wmContainer = document.getElementById('watermark');
   for(let i=0;i<14;i++){
