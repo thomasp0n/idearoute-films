@@ -169,7 +169,12 @@ const gate = document.getElementById('gate');
 const pwError = document.getElementById('pwError');
 const viewer = document.getElementById('viewer');
 
-document.getElementById('pwInput').addEventListener('keydown', e => { if(e.key === 'Enter') checkPassword(); });
+// Old personalised links (?id=...) are retired: show an expired notice instead of the gate.
+if(new URLSearchParams(window.location.search).has('id')){
+  gate.innerHTML = '<img src="images/logo.png" alt="IdeaRoute Films" class="logo"><div style="color:#b1451c;max-width:360px;font-size:14px;line-height:1.7;">This link has expired.<br>Please request the current link from IdeaRoute Films.</div>';
+} else {
+  document.getElementById('pwInput').addEventListener('keydown', e => { if(e.key === 'Enter') checkPassword(); });
+}
 
 async function sha256(text){
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
