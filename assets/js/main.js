@@ -52,7 +52,11 @@
   $('#year').textContent = new Date().getFullYear();
 
   /* ---------------- Clients marquee ---------------- */
-  const logo = name => `<div class="marquee__item"><img src="assets/partners/${name}.webp" alt="${esc(name.replace(/-/g, ' '))}" loading="lazy" decoding="async"></div>`;
+  const logo = entry => {
+    const [name, boost] = entry.split(':');
+    const s = boost ? ` style="--s:${+boost || 1}"` : '';
+    return `<div class="marquee__item"${s}><img src="assets/partners/${esc(name)}.webp" alt="${esc(name.replace(/-/g, ' '))}" loading="lazy" decoding="async"></div>`;
+  };
   const half = Math.ceil(D.partners.length / 2);
   const rowA = D.partners.slice(0, half), rowB = D.partners.slice(half);
   // each track holds the row twice so it can loop seamlessly
@@ -354,7 +358,7 @@
     const els = $$('.ocard', ring);
     const vids = $$('video', ring);
     const N = els.length;
-    const nowEl = $('#orbitNow'), idxEl = $('#orbitIdx');
+    const nowEl = $('#orbitNow'), idxEl = $('#orbitIdx'), hud = $('.orbit__hud');
 
     let target = 0, p = 0, drift = 0, active = false, last = -1, scrambled = false;
     const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -395,6 +399,7 @@
       oCenter.style.opacity = ci.toFixed(3);
       oCenter.style.transform = `translateZ(0) scale(${(.92 + ci * .08).toFixed(3)})`;
       oCenter.style.visibility = ci < .01 ? 'hidden' : 'visible';
+      hud.style.opacity = (range(p, .01, .06) * (1 - range(p, .84, .95))).toFixed(3);
       if (best !== last && best > -1) {
         last = best;
         nowEl.textContent = els[best].dataset.title;
