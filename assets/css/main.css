@@ -278,8 +278,8 @@ em { font-style: italic; font-weight: 300; }
 .label-row { display: flex; justify-content: space-between; padding: 0 var(--pad) 22px; color: var(--mute); border-bottom: 1px solid var(--line); margin: 0 var(--pad); padding-inline: 0; }
 .marquee { overflow: hidden; border-bottom: 1px solid var(--line); }
 .marquee__track { display: flex; width: max-content; will-change: transform; }
-.marquee__item { flex: none; width: clamp(150px, 15vw, 230px); height: clamp(90px, 9vw, 130px); display: grid; place-items: center; border-right: 1px solid var(--line); padding: 22px 30px; }
-.marquee__item img { max-height: 54px; width: auto; object-fit: contain; filter: grayscale(1) brightness(1.6) contrast(.9); opacity: .6; transition: filter .4s, opacity .4s, transform .5s var(--ease); }
+.marquee__item { flex: none; width: calc(clamp(150px, 15vw, 230px) * var(--s, 1)); height: clamp(90px, 9vw, 130px); display: grid; place-items: center; border-right: 1px solid var(--line); padding: 22px 30px; }
+.marquee__item img { max-height: calc(54px * var(--s, 1)); width: auto; object-fit: contain; filter: grayscale(1) brightness(1.6) contrast(.9); opacity: .6; transition: filter .4s, opacity .4s, transform .5s var(--ease); }
 .marquee__item:hover img { filter: none; opacity: 1; transform: scale(1.08); }
 .no-js .marquee__track { flex-wrap: wrap; width: auto; }
 

@@ -62,9 +62,10 @@ window.IRF = {
     { title: 'Post-production',                filter: null,        text: 'Editing, colour grading, sound design and final delivery for broadcast, cinema and every social format.' }
   ],
 
+  // a name can carry a size boost for logos that look small in the strip, e.g. 'Bairaha:1.2'
   partners: [
     'Samsung', 'Microsoft', 'Standard-Chartered', 'Dulux', 'Arpico', 'Hemas', 'Elephant-House', 'Martini',
-    'Maliban', 'Softlogic', 'Mortein', 'Surf-Excel', 'Sunlight', 'Libera', 'Bairaha', 'Baurs',
+    'Maliban', 'Softlogic', 'Mortein', 'Surf-Excel', 'Sunlight', 'Libera', 'Bairaha:1.2', 'Baurs',
     'Kumarika', 'Fems', 'Baby-Cheramy', 'British-Cosmetics', 'Cool-Planet', 'Sunquick', 'Thilakawardhana'
   ]
 };
