@@ -28,3 +28,7 @@ Open `assets/js/data.js` and add a line to `work`:
 ## Adding a client logo
 
 Save a transparent logo as `assets/partners/Name.webp` and add `'Name'` to `partners` in `data.js`.
+
+## Publishing changes
+
+GitHub Pages caches files for about 10 minutes. After editing `main.css`, `data.js` or `main.js`, bump the `?v=` number on their links in `index.html` so visitors get the new version straight away.
