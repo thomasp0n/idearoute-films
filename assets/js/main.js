@@ -531,17 +531,58 @@
     finish(); intro(); heroIn();
   } else {
     lock(true);
+    /* Loader: the logo assembles itself, the eye opens and looks around,
+       then the camera dives into the pupil and it opens like an iris. */
     const count = $('#loaderCount');
     const o = { v: 0 };
-    const tl = gsap.timeline({ onComplete: finish });
-    tl.to(o, { v: 100, duration: 1.6, ease: 'power2.inOut', onUpdate: () => { count.textContent = String(Math.round(o.v)).padStart(3, '0'); } })
-      .from('.loader__mark polygon', { scaleX: 0, duration: 1, stagger: .12, ease: 'expo.out' }, 0)
-      .to('.loader__mark polygon', { x: (i) => [-6, 0, 6][i], duration: .5, yoyo: true, repeat: 1, ease: 'sine.inOut', stagger: .06 }, 0.9)
-      .to('.loader__stripes i', { scaleX: 1, duration: 1.1, stagger: .1, ease: 'expo.inOut' }, 0.6)
-      .to('.loader__mark, .loader__count, .loader__word', { opacity: 0, duration: .4 }, '>-0.1')
-      .to('.loader__stripes i', { scaleX: 0, transformOrigin: 'right', duration: .7, stagger: .06, ease: 'expo.in' }, '<')
-      .to('.loader__panel', { yPercent: -100, duration: 1, ease: 'expo.inOut' }, '>-0.2')
-      .add(() => { intro(); heroIn(); }, '<0.25');
+    const draw = $$('.lm-apex, .lm-base');
+    draw.forEach(p => { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L; p.style.opacity = 0; });
+    const pupil = $('.lm-pupil');
+    // where the pupil sits on screen, for the iris and the zoom
+    const pupilAt = () => { const r = pupil.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+    gsap.set('.lm-eye', { scaleY: 0, transformOrigin: '50% 50%' });
+    gsap.set('.lm-pupil', { scale: 0, transformOrigin: '50% 50%' });
+    gsap.set('.lm-glow', { scale: .4, opacity: 0, transformOrigin: '50% 50%' });
+    gsap.set(loader, { '--r': '0px' });
+    gsap.set('.lb--l polygon', { xPercent: -110 });
+    gsap.set('.lb--r polygon', { xPercent: 110 });
+    const rays = gsap.to('.loader__rays', { rotate: 360, duration: 40, ease: 'none', repeat: -1 });
+
+    const tl = gsap.timeline({ onComplete: () => { rays.kill(); finish(); } });
+    tl.to(o, { v: 100, duration: 2.3, ease: 'power2.inOut', onUpdate: () => { count.textContent = String(Math.round(o.v)).padStart(3, '0'); } }, 0)
+      // stripes fly in from both edges and lock into place
+      .to('.lb--l polygon', { xPercent: 0, duration: 1.1, stagger: .09, ease: 'expo.out' }, 0.1)
+      .to('.lb--r polygon', { xPercent: 0, duration: 1.1, stagger: .09, ease: 'expo.out' }, 0.1)
+      // the triangle draws itself
+      .set('.lm-apex', { opacity: 1 }, 0.45)
+      .set('.lm-base', { opacity: 1 }, 0.55)
+      .to('.lm-apex', { strokeDashoffset: 0, duration: .9, ease: 'power3.inOut' }, 0.45)
+      .to('.lm-base', { strokeDashoffset: 0, duration: 1, ease: 'power3.inOut' }, 0.55)
+      .to('.loader__rays', { opacity: 1, duration: 1.2 }, 0.6)
+      // the eye opens, light swells behind it
+      .to('.lm-eye', { scaleY: 1, duration: .55, ease: 'back.out(2)' }, 1.15)
+      .to('.lm-pupil', { scale: 1, duration: .45, ease: 'back.out(3)' }, 1.35)
+      .to('.lm-glow', { scale: 1, opacity: 1, duration: .9, ease: 'expo.out' }, 1.2)
+      // it looks left, right, then blinks
+      .to('.lm-pupil', { x: -58, duration: .28, ease: 'power2.inOut' }, 1.75)
+      .to('.lm-pupil', { x: 58, duration: .36, ease: 'power2.inOut' }, 2.05)
+      .to('.lm-pupil', { x: 0, duration: .26, ease: 'power2.inOut' }, 2.43)
+      .to('.lm-eye', { scaleY: .08, duration: .09, ease: 'power2.in', yoyo: true, repeat: 1 }, 2.72)
+      // exit: stripes leave, labels fade, camera dives into the pupil and the iris opens
+      .to('.loader__count, .loader__word', { opacity: 0, duration: .3 }, 2.95)
+      .to('.lb--l polygon', { xPercent: -110, duration: .8, stagger: .05, ease: 'expo.in' }, 2.95)
+      .to('.lb--r polygon', { xPercent: 110, duration: .8, stagger: .05, ease: 'expo.in' }, 2.95)
+      .add(() => {
+        const p = pupilAt();
+        loader.style.setProperty('--mx', p.x + 'px');
+        loader.style.setProperty('--my', p.y + 'px');
+        const lr = $('#loaderLogo').getBoundingClientRect();
+        gsap.set('#loaderLogo', { transformOrigin: `${p.x - lr.left}px ${p.y - lr.top}px` });
+      }, 3.1)
+      .to('#loaderLogo', { scale: 14, duration: 1.1, ease: 'expo.in' }, 3.1)
+      .to('.loader__rays', { scale: 2.5, opacity: 0, duration: 1.1, ease: 'expo.in' }, 3.1)
+      .to(loader, { '--r': () => Math.hypot(innerWidth, innerHeight) + 'px', duration: 1.1, ease: 'expo.inOut' }, 3.75)
+      .add(() => { intro(); heroIn(); }, 4.05);
   }
 
   addEventListener('load', () => hasGsap && ScrollTrigger.refresh());
