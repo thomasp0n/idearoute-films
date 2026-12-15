@@ -443,11 +443,12 @@ body:not(.is-light) .studio__body .link-arrow { color: var(--paper); }
 /* =========================================================
    SRI LANKA
    ========================================================= */
-.lanka { position: relative; overflow: hidden; padding: clamp(110px, 20vh, 240px) var(--pad); isolation: isolate; }
-.lanka__bg { position: absolute; inset: -12% 0; z-index: -1; }
-.lanka__bg img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.8); }
-.lanka__bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(13,12,11,.92) 0%, rgba(13,12,11,.7) 55%, rgba(13,12,11,.35) 100%); }
-.lanka__inner { max-width: 1240px; }
+.lanka { position: relative; overflow: hidden; padding: clamp(96px, 13vh, 150px) var(--pad); isolation: isolate; min-height: 100svh; display: flex; align-items: center; }
+.lanka__bg { position: absolute; inset: 0; z-index: -1; }
+.lanka__bg video { width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; }
+.lanka__bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(13,12,11,.94) 0%, rgba(13,12,11,.72) 34%, rgba(13,12,11,.1) 62%, rgba(13,12,11,0) 100%), linear-gradient(180deg, var(--ink) 0%, rgba(13,12,11,0) 18%, rgba(13,12,11,0) 82%, var(--ink) 100%); }
+.lanka__inner { max-width: min(54%, 820px); }
+.lanka .giant--md { font-size: clamp(56px, 8.4vw, 150px); }
 .lanka__inner > .mono { color: var(--mute); margin-bottom: 26px; }
 .lanka__lede { max-width: 40ch; font-size: clamp(18px, 1.5vw, 22px); margin: 32px 0 30px; color: rgba(241,236,232,.82); }
 .lanka__list { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 36px; max-width: 780px; }
@@ -548,6 +549,12 @@ body:not(.is-light) .studio__body .link-arrow { color: var(--paper); }
   .orbit { height: 280vh; }
   .orbit__hud { font-size: 10px; }
   .contact__grid { grid-template-columns: minmax(0, 1fr); }
+  /* phones/tablets: the case video sits above the text instead of behind it */
+  .lanka { padding-top: 0; display: block; min-height: 0; }
+  .lanka__inner { max-width: none; }
+  .lanka__bg { position: relative; inset: auto; z-index: 0; margin: 0 calc(var(--pad) * -1) 36px; aspect-ratio: 16 / 9; transform: none !important; }
+  .lanka__bg video { object-position: 100% 50%; }
+  .lanka__bg::after { background: linear-gradient(180deg, rgba(13,12,11,0) 60%, var(--ink) 100%); }
   .player__nav button:not(.player__close) { display: none; }
 }
 

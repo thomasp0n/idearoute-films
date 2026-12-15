@@ -442,6 +442,15 @@
     requestAnimationFrame(stepS);
   }
 
+  /* ---------------- Sri Lanka case video: only plays while on screen ---------------- */
+  const lankaVideo = $('#lankaVideo');
+  if (lankaVideo && !reduce && 'IntersectionObserver' in window) {
+    const lankaObserver = new IntersectionObserver(([en]) => {
+      if (en.isIntersecting) { lankaVideo.preload = 'auto'; lankaVideo.play().catch(() => {}); } else lankaVideo.pause();
+    }, { rootMargin: '150px 0px' });
+    lankaObserver.observe(lankaVideo);
+  }
+
   /* ---------------- Light section (studio) ---------------- */
   const studio = $('#studio');
   if (hasGsap) {
@@ -498,7 +507,7 @@
     });
 
     // Sri Lanka background parallax
-    gsap.fromTo('.lanka__bg', { yPercent: -8 }, { yPercent: 8, ease: 'none', scrollTrigger: { trigger: '.lanka', start: 'top bottom', end: 'bottom top', scrub: true } });
+    if (innerWidth > 820) gsap.fromTo('#lankaVideo', { scale: 1.08 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.lanka', start: 'top bottom', end: 'center center', scrub: true } });
 
     // Footer wordmark drifts in
     gsap.from('.footer__word', { xPercent: -8, ease: 'none', scrollTrigger: { trigger: '.footer', start: 'top bottom', end: 'bottom bottom', scrub: true } });
