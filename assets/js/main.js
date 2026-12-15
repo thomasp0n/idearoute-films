@@ -402,30 +402,32 @@
 
     const render = () => {
       const W = innerWidth, H = innerHeight;
-      const cw = small ? Math.min(W * .42, 190) : Math.min(Math.max(W * .17, 200), 300);
+      const cw = small ? Math.min(W * .5, 220) : Math.min(Math.max(W * .2, 240), 360);
       ring.style.setProperty('--cw', cw + 'px');
-      const out = range(p, .72, 1);                    // final fly-out
-      const R = (small ? W * .62 : Math.min(W * .4, 640)) * (1 + out * 1.4);
-      const rot = p * Math.PI * 1.35 + drift;           // ring turn
-      const cam = -650 + p * 1250;                      // camera dolly
-      const spread = H * (small ? .62 : .7);            // spiral height
-      let best = -1, bestZ = -1e9;
+      // a flat ring at eye level: cards stay upright and face you, depth comes from distance;
+      // scrolling turns the ring once, a slow drift keeps it alive when you stop
+      const R = small ? W * .78 : Math.min(W * .6, 980);
+      const rot = -p * Math.PI * 2 + drift;
+      const camZ = -R * .56;                             // camera distance: front card comes forward, back ones recede
+      const base = H * (small ? .17 : .13);              // ring sits a little below centre, under the heading
+      const tilt = R * (small ? .14 : .1);              // looking slightly down on the ring
+      let best = -1, bestC = -2;
       for (let i = 0; i < N; i++) {
         const a = (i / N) * Math.PI * 2 + rot;
+        const c = Math.cos(a);
         const x = Math.sin(a) * R;
-        const z = Math.cos(a) * R + cam;
-        const y = (.5 - i / (N - 1)) * spread * (1 - out * .5) + Math.sin(a) * 30;
-        const depth = clamp((z - (cam - R)) / (2 * R));
-        let o = .2 + .8 * depth;
-        if (z > 560) o *= clamp(1 - (z - 560) / 260);  // fade before passing the camera
-        o *= 1 - out;
+        const z = c * R + camZ;
+        const y = base - (1 - c) * tilt;
+        const depth = (c + 1) / 2;
+        const o = .1 + .9 * Math.pow(depth, 2.2);
         const el = els[i];
-        el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateY(${(-Math.sin(a) * 22).toFixed(2)}deg)`;
+        el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px)`;
         el.style.opacity = o.toFixed(3);
         el.style.zIndex = Math.round(z + 2000);
         el.style.pointerEvents = o > .45 ? 'auto' : 'none';
+        el.classList.toggle('is-front', c > .975);
         el._o = o;
-        if (z < 600 && z > bestZ) { bestZ = z; best = i; }
+        if (c > bestC) { bestC = c; best = i; }
       }
       // the most visible cards run their YouTube video; cards that turn away go back to the thumbnail
       if (active && !reduce) {
@@ -435,24 +437,24 @@
           else if (el._o < .25 || r >= MAX_LIVE + 2) goStill(el);
         });
       }
-      // heading: in, hold, out
-      const ci = range(p, .02, .14) * (1 - range(p, .5, .64));
+      // heading: fades in as the section arrives and stays above the ring
+      const ci = range(p, 0, .06) + (p <= 0 ? 1 : 0);
       oCenter.style.opacity = ci.toFixed(3);
       oCenter.style.transform = `translateZ(0) scale(${(.92 + ci * .08).toFixed(3)})`;
       oCenter.style.visibility = ci < .01 ? 'hidden' : 'visible';
-      hud.style.opacity = (range(p, .01, .06) * (1 - range(p, .84, .95))).toFixed(3);
+      hud.style.opacity = '1';
       if (best !== last && best > -1) {
         last = best;
         nowEl.textContent = els[best].dataset.title;
         idxEl.textContent = `${pad2(best + 1)} / ${pad2(N)}`;
       }
-      if (!scrambled && p > .03) { scrambled = true; $$('[data-scramble]', orbit).forEach(scramble); }
+      if (!scrambled && active) { scrambled = true; $$('[data-scramble]', orbit).forEach(scramble); }
     };
 
     const loopOrbit = () => {
       if (!active) return;
       p += (target - p) * .085;
-      drift += .0009;
+      drift -= .0012;
       render();
       requestAnimationFrame(loopOrbit);
     };
