@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:ital,wght@0,300..800;1,300..800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/img/reel-poster.jpg">
-  <link rel="stylesheet" href="assets/css/main.css?v=202612152130">
+  <link rel="stylesheet" href="assets/css/main.css?v=202612152141">
   <script>document.documentElement.classList.replace('no-js','js');</script>
 
   <script type="application/ld+json">
@@ -47,13 +47,45 @@
 
   <!-- ============ LOADER ============ -->
   <div class="loader" id="loader" aria-hidden="true">
-    <div class="loader__stripes"><i></i><i></i><i></i></div>
-    <svg class="loader__mark" viewBox="0 0 64 64" aria-hidden="true">
-      <polygon points="8,10 60,10 60,20 12,20"/><polygon points="15,27 60,27 60,37 19,37"/><polygon points="22,44 60,44 60,54 26,54"/>
-    </svg>
-    <p class="loader__word mono">IdeaRoute Films</p>
-    <div class="loader__count"><span id="loaderCount">000</span></div>
     <div class="loader__panel"></div>
+    <div class="loader__rays"></div>
+    <svg class="loader__logo" id="loaderLogo" viewBox="-1100 40 2960 640" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <linearGradient id="lgT" x1="-1100" x2="0" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#12999a" stop-opacity="0"/><stop offset=".55" stop-color="#12999a"/></linearGradient>
+        <linearGradient id="lgR" x1="-1100" x2="0" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#b3261a" stop-opacity="0"/><stop offset=".55" stop-color="#b3261a"/></linearGradient>
+        <linearGradient id="lgA" x1="-1100" x2="0" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#eea20a" stop-opacity="0"/><stop offset=".55" stop-color="#eea20a"/></linearGradient>
+        <linearGradient id="rgT" x1="1860" x2="760" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#12999a" stop-opacity="0"/><stop offset=".55" stop-color="#12999a"/></linearGradient>
+        <linearGradient id="rgR" x1="1860" x2="760" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#b3261a" stop-opacity="0"/><stop offset=".55" stop-color="#b3261a"/></linearGradient>
+        <linearGradient id="rgA" x1="1860" x2="760" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#eea20a" stop-opacity="0"/><stop offset=".55" stop-color="#eea20a"/></linearGradient>
+        <linearGradient id="gA" x1="0" y1="90" x2="0" y2="275" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1f9c9d"/><stop offset="1" stop-color="#b4504a"/></linearGradient>
+        <linearGradient id="gE" x1="0" y1="300" x2="0" y2="500" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ad3a2e"/><stop offset=".5" stop-color="#b82a10"/><stop offset="1" stop-color="#cc5a0c"/></linearGradient>
+        <linearGradient id="gB" x1="0" y1="430" x2="0" y2="612" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#c8460c"/><stop offset="1" stop-color="#e2960a"/></linearGradient>
+        <radialGradient id="gGlow"><stop offset="0" stop-color="#eea20a" stop-opacity=".55"/><stop offset=".45" stop-color="#b3261a" stop-opacity=".18"/><stop offset="1" stop-color="#b3261a" stop-opacity="0"/></radialGradient>
+      </defs>
+      <!-- stripes, left and right of the mark, as in the logo -->
+      <g class="lb lb--l">
+        <polygon fill="url(#lgT)" points="-1100,92 78,92 40,172 -1100,172"/>
+        <polygon fill="url(#lgR)" points="-1100,312 -28,312 -68,392 -1100,392"/>
+        <polygon fill="url(#lgA)" points="-1100,544 -148,544 -188,624 -1100,624"/>
+      </g>
+      <g class="lb lb--r">
+        <polygon fill="url(#rgT)" points="672,92 1860,92 1860,172 710,172"/>
+        <polygon fill="url(#rgR)" points="780,312 1860,312 1860,392 820,392"/>
+        <polygon fill="url(#rgA)" points="900,544 1860,544 1860,624 940,624"/>
+      </g>
+      <!-- the all-seeing mark -->
+      <circle class="lm-glow" cx="376" cy="398" r="300" fill="url(#gGlow)"/>
+      <g class="lm" fill="none" stroke-width="46" stroke-linecap="round" stroke-linejoin="round">
+        <path class="lm-apex" stroke="url(#gA)" d="M243 263 L330 138 Q375 78 420 138 L510 263"/>
+        <path class="lm-base" stroke="url(#gB)" d="M140 442 L110 492 Q88 532 108 568 Q128 606 176 606 L574 606 Q622 606 642 568 Q662 532 640 492 L616 442"/>
+        <g class="lm-eye">
+          <path stroke="url(#gE)" d="M231 398 C262 300 491 300 522 398 C491 496 262 496 231 398 Z"/>
+          <circle class="lm-pupil" cx="376" cy="398" r="24" fill="#c23a0e" stroke="none"/>
+        </g>
+      </g>
+    </svg>
+    <div class="loader__count"><span id="loaderCount">000</span></div>
+    <p class="loader__word mono">IdeaRoute Films <span>— You dream it, we film it</span></p>
   </div>
 
   <!-- ============ CURSOR ============ -->
@@ -190,7 +222,7 @@
     <!-- ============ STUDIO (light) ============ -->
     <section class="studio" id="studio" data-theme="light">
       <div class="studio__grid">
-        <div class="studio__eye"><img src="assets/logo/eye.webp" alt="" width="120" height="120"></div>
+        <div class="studio__eye"><img src="assets/logo/mark.svg" alt="" width="120" height="111"></div>
         <div>
           <p class="mono studio__label">The studio</p>
           <h2 class="studio__title reveal-lines">We don't just shoot footage. We build the world the story lives in.</h2>
@@ -284,7 +316,7 @@
   <script src="assets/js/vendor/gsap.min.js" defer></script>
   <script src="assets/js/vendor/ScrollTrigger.min.js" defer></script>
   <script src="assets/js/vendor/SplitText.min.js" defer></script>
-  <script src="assets/js/data.js?v=202612152130" defer></script>
-  <script src="assets/js/main.js?v=202612152130" defer></script>
+  <script src="assets/js/data.js?v=202612152141" defer></script>
+  <script src="assets/js/main.js?v=202612152141" defer></script>
 </body>
 </html>

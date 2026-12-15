@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="60 60 640 590">
+  <defs>
+    <linearGradient id="gA" x1="0" y1="90" x2="0" y2="275" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1f9c9d"/><stop offset="1" stop-color="#b4504a"/></linearGradient>
+    <linearGradient id="gE" x1="0" y1="300" x2="0" y2="500" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ad3a2e"/><stop offset=".5" stop-color="#b82a10"/><stop offset="1" stop-color="#cc5a0c"/></linearGradient>
+    <linearGradient id="gB" x1="0" y1="430" x2="0" y2="612" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#c8460c"/><stop offset="1" stop-color="#e2960a"/></linearGradient>
+  </defs>
+  <g fill="none" stroke-width="46" stroke-linecap="round" stroke-linejoin="round">
+    <path class="m-apex" stroke="url(#gA)" d="M243 263 L330 138 Q375 78 420 138 L510 263"/>
+    <path class="m-eye" stroke="url(#gE)" d="M231 398 C262 300 491 300 522 398 C491 496 262 496 231 398 Z"/>
+    <path class="m-base" stroke="url(#gB)" d="M140 442 L110 492 Q88 532 108 568 Q128 606 176 606 L574 606 Q622 606 642 568 Q662 532 640 492 L616 442"/>
+  </g>
+  <circle class="m-pupil" cx="376" cy="398" r="24" fill="#c23a0e"/>
+</svg>
