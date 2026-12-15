@@ -181,12 +181,12 @@
     const same = D.work.filter(w => w.cat === cat).map(w => w.id);
     return same.length > 1 ? same : D.work.map(w => w.id);
   };
-  const openPlayer = id => {
+  const openPlayer = (id, start = 0) => {
     const w = D.work.find(x => x.id === id) || { id, title: 'Showreel', client: 'IdeaRoute Films' };
     current = id;
     $('#playerTitle').textContent = w.title;
     $('#playerClient').textContent = w.client;
-    frame.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="${esc(w.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+    frame.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&modestbranding=1&playsinline=1${start ? `&start=${start}` : ''}" title="${esc(w.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
     if (player.hidden) {
       lastFocus = document.activeElement;
       player.hidden = false; player.classList.remove('is-in'); void player.offsetWidth; player.classList.add('is-in');
@@ -205,7 +205,7 @@
   };
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-play]');
-    if (t) { e.preventDefault(); openPlayer(t.dataset.play); }
+    if (t) { e.preventDefault(); openPlayer(t.dataset.play, +t.dataset.start || 0); }
   });
   $('#playerClose').addEventListener('click', closePlayer);
   $('#playerPrev').addEventListener('click', () => step(-1));
@@ -337,25 +337,18 @@
   const orbit = $('#orbit'), ring = $('#orbitRing'), oCenter = $('#orbitCenter');
   if (orbit && ring) {
     const small = innerWidth < 700;
-    const films = D.work.filter(w => w.cat !== 'reel');
-    const picks = [...films.filter(w => w.featured), ...films.filter(w => !w.featured)].slice(0, small ? 9 : 15);
-    // three live clips from the showreel, spread around the ring
-    const clips = [4, 19, 33];
-    const cards = [];
-    picks.forEach((w, i) => {
-      cards.push({ w, html: `<img src="${thumb(w.id)}" alt="" loading="lazy" decoding="async" data-id="${esc(w.id)}">` });
-      if (i % 5 === 1 && clips.length) {
-        const t = clips.shift();
-        cards.push({ w: { id: 'sQk8NkhT8UU', title: 'Showreel', client: 'IdeaRoute Films' }, live: true,
-          html: `<video muted loop playsinline preload="none" poster="assets/img/reel-poster.jpg" data-t="${t}"><source src="assets/videos/reel-hero-720.mp4#t=${t}" type="video/mp4"></video><span class="ocard__live">Reel</span>` });
-      }
-    });
+    // every card is a silent loop cut from the showreel (assets/videos/orbit/clip-NN.mp4);
+    // `t` is where that moment sits in the reel, so a click opens the reel right there
+    const reelId = (D.work.find(w => w.cat === 'reel') || {}).id || 'sQk8NkhT8UU';
+    const clipStarts = [0.7, 4.9, 7.45, 9.35, 11.5, 14.55, 18, 21, 24, 27.7, 30.6, 33.7, 36.7, 34.95, 25.4];
+    const order = small ? [0, 1, 4, 5, 8, 9, 10, 13, 14] : clipStarts.map((_, i) => i);
+    const tc = t => `00:${String(Math.floor(t)).padStart(2, '0')}`;
+    const cards = order.map(i => ({ n: pad2(i + 1), t: clipStarts[i] }));
     ring.innerHTML = cards.map(c => `
-      <button class="ocard" data-play="${esc(c.w.id)}" data-title="${esc(c.w.title)}" data-client="${esc(c.w.client)}" aria-label="Play ${esc(c.w.title)}">
-        <span class="ocard__media">${c.html}</span>
-        <span class="ocard__cap"><span>${esc(c.w.title)}</span><span>${esc(c.w.client.split(/ ft\.| x | feat\./)[0])}</span></span>
+      <button class="ocard" data-play="${reelId}" data-start="${Math.floor(c.t)}" data-title="Showreel ${tc(c.t)}" data-client="IdeaRoute Films" aria-label="Play the showreel from ${tc(c.t)}">
+        <span class="ocard__media"><video muted loop playsinline preload="none" poster="assets/videos/orbit/clip-${c.n}.jpg" aria-hidden="true"><source src="assets/videos/orbit/clip-${c.n}.mp4" type="video/mp4"></video></span>
+        <span class="ocard__cap"><span>Showreel</span><span>${tc(c.t)}</span></span>
       </button>`).join('');
-    $$('img', ring).forEach(fallback);
     const els = $$('.ocard', ring);
     const vids = $$('video', ring);
     const N = els.length;
@@ -393,6 +386,9 @@
         el.style.opacity = o.toFixed(3);
         el.style.zIndex = Math.round(z + 2000);
         el.style.pointerEvents = o > .45 ? 'auto' : 'none';
+        // only cards you can see are decoding: keeps phones smooth
+        const want = active && o > .12;
+        if (want !== !!el._on) { el._on = want; const v = el._v || (el._v = $('video', el)); if (want) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause(); }
         if (z < 600 && z > bestZ) { bestZ = z; best = i; }
       }
       // heading: in, hold, out
@@ -427,7 +423,7 @@
       measure(); p = target; render();
       const orbitObserver = new IntersectionObserver(([en]) => {
         const was = active; active = en.isIntersecting;
-        vids.forEach(v => { if (active) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause(); });
+        if (!active) els.forEach(el => { el._on = false; el._v?.pause(); });
         if (active && !was) requestAnimationFrame(loopOrbit);
       }, { rootMargin: '200px 0px' });
       orbitObserver.observe(orbit);
