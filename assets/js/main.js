@@ -364,7 +364,13 @@
       if (!el) return;
       if (m.event === 'onError') { blocked.add(el.dataset.play); goStill(el); return; }
       const state = m.info && m.info.playerState;
-      if (state === 1) $('.ocard__yt', el).classList.add('is-on');
+      if (state === undefined) return;
+      // YouTube flashes its own play/pause icon on every state change and can't be styled from here:
+      // show the video only while it plays steadily, and wait out the icon after each (re)start
+      const box = $('.ocard__yt', el);
+      clearTimeout(el._fade);
+      if (state === 1) el._fade = setTimeout(() => box.classList.add('is-on'), 650);
+      else box.classList.remove('is-on');
     });
     const goLive = el => {
       if (el._yt || blocked.has(el.dataset.play)) return;
