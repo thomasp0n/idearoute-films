@@ -36,8 +36,8 @@
     document.body.classList.toggle('is-locked', on);
     if (lenis) on ? lenis.stop() : lenis.start();
   };
-  const scrollTo = target => {
-    if (lenis) lenis.scrollTo(target, { offset: 0, duration: 1.4 });
+  const scrollTo = (target, offset = 0) => {
+    if (lenis) lenis.scrollTo(target, { offset, duration: 1.4 });
     else (typeof target === 'string' ? $(target) : target)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
   };
 
@@ -63,18 +63,13 @@
   $('#clientCount').textContent = `${D.partners.length} brands`;
   $('#brandFigure').dataset.count = D.partners.length;
 
-  /* ---------------- Work index ---------------- */
-  const list = $('#workList');
+  /* ---------------- Work index: one collapsible group per category ---------------- */
+  const groupsEl = $('#workGroups');
   const cats = D.categories;
-  const counts = D.work.reduce((a, w) => (a[w.cat] = (a[w.cat] || 0) + 1, a), {});
+  const order = ['tvc', 'music', 'corporate', 'reel'].filter(k => D.work.some(w => w.cat === k));
   $('#workCount').textContent = `(${pad2(D.work.length)})`;
 
-  const filterKeys = ['all', 'tvc', 'music', 'corporate', 'reel'].filter(k => k === 'all' || counts[k]);
-  $('#filters').innerHTML = filterKeys.map((k, i) =>
-    `<button role="tab" data-filter="${k}" class="${i ? '' : 'is-active'}" aria-selected="${i ? 'false' : 'true'}">${k === 'all' ? 'All' : esc(cats[k])}<sup>${k === 'all' ? D.work.length : counts[k]}</sup></button>`
-  ).join('');
-
-  list.innerHTML = D.work.map((w, i) => `
+  const itemHTML = (w, i) => `
     <li class="item" data-cat="${esc(w.cat)}">
       <button class="item__btn" data-play="${esc(w.id)}" data-title="${esc(w.title)}" data-client="${esc(w.client)}">
         <span class="item__thumb"><img src="${thumb(w.id)}" alt="" loading="lazy" decoding="async" data-id="${esc(w.id)}"></span>
@@ -84,40 +79,67 @@
         <span class="item__cat mono">${esc(cats[w.cat])}</span>
         <span class="item__arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
       </button>
-    </li>`).join('');
+    </li>`;
+
+  groupsEl.innerHTML = order.map((k, gi) => {
+    const films = D.work.filter(w => w.cat === k);
+    const peek = [...films.filter(w => w.featured), ...films].slice(0, 3);
+    return `
+    <div class="wgroup" data-cat="${k}">
+      <button class="wgroup__head" aria-expanded="false" aria-controls="wg-${k}">
+        <span class="wgroup__num mono">${pad2(gi + 1)}</span>
+        <span class="wgroup__title">${esc(cats[k])}</span>
+        <span class="wgroup__peek" aria-hidden="true">${peek.map(w => `<img src="${thumb(w.id, 'mqdefault')}" alt="" loading="lazy" decoding="async">`).join('')}</span>
+        <span class="wgroup__count mono">${pad2(films.length)} ${films.length === 1 ? 'film' : 'films'}</span>
+        <span class="wgroup__btn"><span class="wgroup__btn-label">View</span><span class="wgroup__plus" aria-hidden="true"></span></span>
+      </button>
+      <div class="wgroup__body" id="wg-${k}" role="region" aria-label="${esc(cats[k])}"><div>
+        <ol class="work__list" data-view="list">${films.map(itemHTML).join('')}</ol>
+      </div></div>
+    </div>`;
+  }).join('');
 
   // maxres thumbnails don't exist for every video — fall back to hq
   const fallback = img => img.addEventListener('error', () => {
     if (!img.dataset.fb) { img.dataset.fb = 1; img.src = thumb(img.dataset.id, 'hqdefault'); }
   });
-  $$('.item__thumb img', list).forEach(fallback);
+  $$('.item__thumb img', groupsEl).forEach(fallback);
 
-  const renumber = () => $$('.item:not(.is-out)', list).forEach((li, i) => { $('.item__index', li).textContent = pad2(i + 1); });
+  const refreshLater = () => { if (hasGsap) setTimeout(() => ScrollTrigger.refresh(), 800); };
 
-  const applyFilter = key => {
-    $$('#filters button').forEach(b => {
-      const on = b.dataset.filter === key;
-      b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on);
-    });
-    const items = $$('.item', list);
-    const show = () => {
-      items.forEach(li => li.classList.toggle('is-out', key !== 'all' && li.dataset.cat !== key));
-      renumber();
-      if (hasGsap && !reduce) {
-        gsap.fromTo($$('.item:not(.is-out)', list), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .7, stagger: .04, ease: 'expo.out', clearProps: 'transform,opacity' });
+  // open one category at a time; clicking an open one closes it
+  const openGroup = (cat, force) => {
+    $$('.wgroup', groupsEl).forEach(g => {
+      const on = g.dataset.cat === cat && (force || !g.classList.contains('is-open'));
+      const was = g.classList.contains('is-open');
+      // a group closing because another one opens collapses instantly, so the scroll lands right
+      const body = $('.wgroup__body', g);
+      if (was && !on && g.dataset.cat !== cat) { body.style.transition = 'none'; requestAnimationFrame(() => requestAnimationFrame(() => { body.style.transition = ''; })); }
+      g.classList.toggle('is-open', on);
+      $('.wgroup__head', g).setAttribute('aria-expanded', on);
+      $('.wgroup__btn-label', g).textContent = on ? 'Close' : 'View';
+      if (on && !was && hasGsap && !reduce) {
+        gsap.fromTo($$('.item', g), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .8, stagger: .045, delay: .15, ease: 'expo.out', clearProps: 'transform,opacity' });
       }
-      if (hasGsap) ScrollTrigger.refresh();
-    };
-    if (hasGsap && !reduce) gsap.to(list, { opacity: 0, duration: .2, onComplete: () => { gsap.set(list, { opacity: 1 }); show(); } });
-    else show();
+    });
+    hidePreview();
+    refreshLater();
   };
-  $('#filters').addEventListener('click', e => { const b = e.target.closest('button'); if (b) applyFilter(b.dataset.filter); });
+  groupsEl.addEventListener('click', e => {
+    const head = e.target.closest('.wgroup__head');
+    if (!head) return;
+    const g = head.parentElement;
+    const opening = !g.classList.contains('is-open');
+    openGroup(g.dataset.cat);
+    // keep the opened header in view after the previous group collapses
+    if (opening) setTimeout(() => scrollTo(g, -90), 60);
+  });
 
   $$('.view-toggle button').forEach(b => b.addEventListener('click', () => {
     $$('.view-toggle button').forEach(x => { x.classList.toggle('is-active', x === b); x.setAttribute('aria-pressed', x === b); });
-    list.dataset.view = b.dataset.view;
+    $$('.work__list', groupsEl).forEach(l => { l.dataset.view = b.dataset.view; });
     hidePreview();
-    if (hasGsap) ScrollTrigger.refresh();
+    refreshLater();
   }));
 
   /* ---------------- Services ---------------- */
@@ -143,15 +165,17 @@
       if (hasGsap) setTimeout(() => ScrollTrigger.refresh(), 750);
     }
     const fl = e.target.closest('[data-filter-link]');
-    if (fl) { e.preventDefault(); applyFilter(fl.dataset.filterLink); scrollTo('#work'); }
+    if (fl) { e.preventDefault(); const g = $(`.wgroup[data-cat="${fl.dataset.filterLink}"]`); openGroup(fl.dataset.filterLink, true); setTimeout(() => scrollTo(g || '#work', -90), 60); }
   });
 
   /* ---------------- Player ---------------- */
   const player = $('#player'), frame = $('#playerFrame');
   let current = null, lastFocus = null;
+  // next / previous stay inside the current film's category
   const playable = () => {
-    const visible = $$('.item:not(.is-out) .item__btn', list).map(b => b.dataset.play);
-    return visible.length ? visible : D.work.map(w => w.id);
+    const cat = (D.work.find(w => w.id === current) || {}).cat;
+    const same = D.work.filter(w => w.cat === cat).map(w => w.id);
+    return same.length > 1 ? same : D.work.map(w => w.id);
   };
   const openPlayer = id => {
     const w = D.work.find(x => x.id === id) || { id, title: 'Showreel', client: 'IdeaRoute Films' };
@@ -469,7 +493,7 @@
     }
 
     // Rows slide in
-    gsap.utils.toArray('.item, .svc').forEach(el => {
+    gsap.utils.toArray('.wgroup, .svc').forEach(el => {
       gsap.from(el, { y: 40, opacity: 0, duration: .9, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 92%' } });
     });
 
