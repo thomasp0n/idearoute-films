@@ -352,9 +352,22 @@
       if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); c.click(); }
     });
     // muted, looping, no controls; scaled up slightly so YouTube's title and logo sit outside the card
-    const ytSrc = id => `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&mute=1&controls=0&loop=1&playlist=${encodeURIComponent(id)}&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0&start=8`;
+    const YT = 'https://www.youtube-nocookie.com';
+    const ytSrc = id => `${YT}/embed/${encodeURIComponent(id)}?autoplay=1&mute=1&controls=0&loop=1&playlist=${encodeURIComponent(id)}&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0&start=8&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+    const blocked = new Set();   // films whose owners don't allow playback on other sites
+    // YouTube's player reports its state by postMessage: fade the video in only once it is really
+    // playing, and fall back to the thumbnail for films that can't be embedded
+    addEventListener('message', e => {
+      if (e.origin !== YT || typeof e.data !== 'string') return;
+      let m; try { m = JSON.parse(e.data); } catch (err) { return; }
+      const el = els.find(c => c._yt && c._yt.contentWindow === e.source);
+      if (!el) return;
+      if (m.event === 'onError') { blocked.add(el.dataset.play); goStill(el); return; }
+      const state = m.info && m.info.playerState;
+      if (state === 1) $('.ocard__yt', el).classList.add('is-on');
+    });
     const goLive = el => {
-      if (el._yt) return;
+      if (el._yt || blocked.has(el.dataset.play)) return;
       const box = $('.ocard__yt', el);
       const f = document.createElement('iframe');
       f.src = ytSrc(el.dataset.play);
@@ -362,7 +375,12 @@
       f.allow = 'autoplay; encrypted-media; picture-in-picture';
       f.referrerPolicy = 'strict-origin-when-cross-origin';
       // fade in after YouTube has started playing, so its loading screen is never seen
-      f.addEventListener('load', () => setTimeout(() => box.classList.add('is-on'), 1600));
+      f.addEventListener('load', () => {
+        const say = msg => f.contentWindow && f.contentWindow.postMessage(JSON.stringify(msg), YT);
+        say({ event: 'listening', id: el.dataset.play, channel: 'widget' });
+        say({ event: 'command', func: 'mute', args: [] });
+        say({ event: 'command', func: 'playVideo', args: [] });
+      });
       box.appendChild(f); el._yt = f;
     };
     const goStill = el => {
