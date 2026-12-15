@@ -337,20 +337,40 @@
   const orbit = $('#orbit'), ring = $('#orbitRing'), oCenter = $('#orbitCenter');
   if (orbit && ring) {
     const small = innerWidth < 700;
-    // every card is a silent loop cut from the showreel (assets/videos/orbit/clip-NN.mp4);
-    // `t` is where that moment sits in the reel, so a click opens the reel right there
-    const reelId = (D.work.find(w => w.cat === 'reel') || {}).id || 'sQk8NkhT8UU';
-    const clipStarts = [0.7, 4.9, 7.45, 9.35, 11.5, 14.55, 18, 21, 24, 27.7, 30.6, 33.7, 36.7, 34.95, 25.4];
-    const order = small ? [0, 1, 4, 5, 8, 9, 10, 13, 14] : clipStarts.map((_, i) => i);
-    const tc = t => `00:${String(Math.floor(t)).padStart(2, '0')}`;
-    const cards = order.map(i => ({ n: pad2(i + 1), t: clipStarts[i] }));
-    ring.innerHTML = cards.map(c => `
-      <button class="ocard" data-play="${reelId}" data-start="${Math.floor(c.t)}" data-title="Showreel ${tc(c.t)}" data-client="IdeaRoute Films" aria-label="Play the showreel from ${tc(c.t)}">
-        <span class="ocard__media"><video muted loop playsinline preload="none" poster="assets/videos/orbit/clip-${c.n}.jpg" aria-hidden="true"><source src="assets/videos/orbit/clip-${c.n}.mp4" type="video/mp4"></video></span>
-        <span class="ocard__cap"><span>Showreel</span><span>${tc(c.t)}</span></span>
-      </button>`).join('');
+    // one card per film; the cards nearest the camera play their own YouTube video, muted
+    const films = D.work.filter(w => w.cat !== 'reel');
+    const picks = [...films.filter(w => w.featured), ...films.filter(w => !w.featured)].slice(0, small ? 9 : 15);
+    const MAX_LIVE = small ? 4 : 8;   // YouTube players running at once
+    ring.innerHTML = picks.map(w => `
+      <div class="ocard" role="button" tabindex="0" data-play="${esc(w.id)}" data-title="${esc(w.title)}" data-client="${esc(w.client)}" aria-label="Play ${esc(w.title)}">
+        <span class="ocard__media"><img src="${thumb(w.id)}" alt="" loading="lazy" decoding="async" data-id="${esc(w.id)}"><span class="ocard__yt"></span></span>
+        <span class="ocard__cap"><span>${esc(w.title)}</span><span>${esc(w.client.split(/ ft\.| x | feat\./)[0])}</span></span>
+      </div>`).join('');
+    $$('img', ring).forEach(fallback);
+    ring.addEventListener('keydown', e => {
+      const c = e.target.closest('.ocard');
+      if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); c.click(); }
+    });
+    // muted, looping, no controls; scaled up slightly so YouTube's title and logo sit outside the card
+    const ytSrc = id => `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&mute=1&controls=0&loop=1&playlist=${encodeURIComponent(id)}&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0&start=8`;
+    const goLive = el => {
+      if (el._yt) return;
+      const box = $('.ocard__yt', el);
+      const f = document.createElement('iframe');
+      f.src = ytSrc(el.dataset.play);
+      f.title = ''; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true');
+      f.allow = 'autoplay; encrypted-media; picture-in-picture';
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      // fade in after YouTube has started playing, so its loading screen is never seen
+      f.addEventListener('load', () => setTimeout(() => box.classList.add('is-on'), 1600));
+      box.appendChild(f); el._yt = f;
+    };
+    const goStill = el => {
+      if (!el._yt) return;
+      const box = $('.ocard__yt', el);
+      box.classList.remove('is-on'); el._yt.remove(); el._yt = null;
+    };
     const els = $$('.ocard', ring);
-    const vids = $$('video', ring);
     const N = els.length;
     const nowEl = $('#orbitNow'), idxEl = $('#orbitIdx'), hud = $('.orbit__hud');
 
@@ -386,10 +406,16 @@
         el.style.opacity = o.toFixed(3);
         el.style.zIndex = Math.round(z + 2000);
         el.style.pointerEvents = o > .45 ? 'auto' : 'none';
-        // only cards you can see are decoding: keeps phones smooth
-        const want = active && o > .12;
-        if (want !== !!el._on) { el._on = want; const v = el._v || (el._v = $('video', el)); if (want) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause(); }
+        el._o = o;
         if (z < 600 && z > bestZ) { bestZ = z; best = i; }
+      }
+      // the most visible cards run their YouTube video; cards that turn away go back to the thumbnail
+      if (active && !reduce) {
+        const ranked = [...els].sort((a, b) => b._o - a._o);
+        ranked.forEach((el, r) => {
+          if (r < MAX_LIVE && el._o > .5) goLive(el);
+          else if (el._o < .25 || r >= MAX_LIVE + 2) goStill(el);
+        });
       }
       // heading: in, hold, out
       const ci = range(p, .02, .14) * (1 - range(p, .5, .64));
@@ -423,7 +449,7 @@
       measure(); p = target; render();
       const orbitObserver = new IntersectionObserver(([en]) => {
         const was = active; active = en.isIntersecting;
-        if (!active) els.forEach(el => { el._on = false; el._v?.pause(); });
+        if (!active) els.forEach(goStill);
         if (active && !was) requestAnimationFrame(loopOrbit);
       }, { rootMargin: '200px 0px' });
       orbitObserver.observe(orbit);
