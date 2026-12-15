@@ -1,3 +1,4 @@
 User-agent: *
-Disallow: /preview/
 Disallow: /pages/
+
+Sitemap: https://idearoutefilms.com/sitemap.xml
