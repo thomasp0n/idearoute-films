@@ -516,6 +516,9 @@ body:not(.is-light) .studio__body .link-arrow { color: var(--paper); }
 .whatsapp { position: fixed; right: var(--pad); bottom: 22px; z-index: 80; width: 54px; height: 54px; border-radius: 50%; background: #25d366; color: #fff; display: grid; place-items: center; box-shadow: 0 10px 30px rgba(0,0,0,.35); transition: transform .5s var(--ease); }
 .whatsapp svg { width: 26px; fill: currentColor; }
 .whatsapp:hover { transform: scale(1.08); }
+/* appears once the hero is passed, so it never covers "Watch the showreel" */
+.js .whatsapp:not(.is-on) { opacity: 0; transform: translateY(16px) scale(.9); pointer-events: none; }
+.whatsapp { transition: transform .5s var(--ease), opacity .4s; }
 
 /* =========================================================
    RESPONSIVE

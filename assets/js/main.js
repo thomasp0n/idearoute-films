@@ -249,13 +249,14 @@
   });
 
   /* ---------------- Header: hide on scroll down, progress ---------------- */
-  const header = $('#header'), progress = $('#progress');
+  const header = $('#header'), progress = $('#progress'), whatsapp = $('.whatsapp');
   let lastY = 0;
   const onScroll = y => {
     const max = document.documentElement.scrollHeight - innerHeight;
     progress.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
     const hide = y > lastY && y > innerHeight * .6 && !menu.classList.contains('is-open');
     header.classList.toggle('is-hidden', hide);
+    whatsapp.classList.toggle('is-on', y > innerHeight * .6);
     lastY = y;
   };
   if (lenis) lenis.on('scroll', e => onScroll(e.scroll));
@@ -500,6 +501,11 @@
     // Big headings rise in line by line
     if (window.SplitText) {
       $$('.reveal-lines, .giant, .contact__title').forEach(el => {
+        // headings holding live content (e.g. the film counter) rise as one block, so nothing is duplicated
+        if (el.querySelector('[id]')) {
+          gsap.from(el, { yPercent: 30, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 85%' } });
+          return;
+        }
         const split = SplitText.create(el, { type: 'lines', mask: 'lines', linesClass: 'sl' });
         gsap.from(split.lines, { yPercent: 105, duration: 1.2, stagger: .08, ease: 'expo.out',
           scrollTrigger: { trigger: el, start: 'top 85%' } });
