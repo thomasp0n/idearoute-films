@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>IdeaRoute Films — You Dream It, We Film It</title>
-  <meta name="description" content="IdeaRoute Films is a film and television production company in Colombo, Sri Lanka. TV commercials, music videos, documentaries, brand films, VFX and international production support.">
+  <meta name="description" content="IdeaRoute Films is a film and television production company in Colombo, Sri Lanka. TV commercials, music videos, documentaries, brand films, VFX, AI hybrid production and international production support.">
   <meta name="theme-color" content="#0d0c0b">
   <link rel="canonical" href="https://idearoutefilms.com/">
 
@@ -16,7 +16,8 @@
   <meta property="og:url" content="https://idearoutefilms.com/">
   <meta name="twitter:card" content="summary_large_image">
 
-  <link rel="icon" type="image/png" href="assets/logo/favicon.png">
+  <link rel="icon" type="image/svg+xml" href="assets/logo/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/logo/favicon-32.png">
   <link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -47,7 +48,10 @@
   <!-- ============ LOADER ============ -->
   <div class="loader" id="loader" aria-hidden="true">
     <div class="loader__stripes"><i></i><i></i><i></i></div>
-    <img class="loader__eye" src="assets/logo/eye.webp" alt="" width="80" height="80">
+    <svg class="loader__mark" viewBox="0 0 64 64" aria-hidden="true">
+      <polygon points="8,10 60,10 60,20 12,20"/><polygon points="15,27 60,27 60,37 19,37"/><polygon points="22,44 60,44 60,54 26,54"/>
+    </svg>
+    <p class="loader__word mono">IdeaRoute Films</p>
     <div class="loader__count"><span id="loaderCount">000</span></div>
     <div class="loader__panel"></div>
   </div>
@@ -125,6 +129,23 @@
     <section class="intro" id="intro">
       <div class="stripes" aria-hidden="true"><i></i><i></i><i></i></div>
       <p class="intro__text reveal-words">IdeaRoute Films turns ideas into films people remember. We write, shoot and finish commercials, music videos and brand stories for Sri Lanka's leading names, and for international crews who come here to shoot.</p>
+    </section>
+
+    <!-- ============ ORBIT (3D carousel) ============ -->
+    <section class="orbit" id="orbit" aria-label="Featured films">
+      <div class="orbit__stage" id="orbitStage">
+        <div class="orbit__ring" id="orbitRing"></div>
+        <div class="orbit__center" id="orbitCenter">
+          <p class="mono orbit__kicker" data-scramble>Commercials · Music videos · AI hybrid</p>
+          <h2 class="orbit__title"><span data-scramble>Ideas,</span> <em data-scramble>filmed.</em></h2>
+          <p class="orbit__sub">More than 150 productions for Sri Lanka's leading brands, artists and causes.</p>
+          <a href="#work" class="pill pill--light magnetic">See the work</a>
+        </div>
+        <div class="orbit__hud mono" aria-hidden="true">
+          <span>Now showing <b id="orbitNow">—</b></span>
+          <span id="orbitIdx">00 / 00</span>
+        </div>
+      </div>
     </section>
 
     <!-- ============ CLIENTS ============ -->

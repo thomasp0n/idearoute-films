@@ -122,14 +122,14 @@
 
   /* ---------------- Services ---------------- */
   $('#servicesList').innerHTML = D.services.map((s, i) => `
-    <li class="svc">
+    <li class="svc${s.tag ? ' svc--ai' : ''}">
       <button class="svc__head" aria-expanded="false" aria-controls="svc-${i}">
         <span class="svc__num mono">${pad2(i + 1)}</span>
-        <span class="svc__title">${esc(s.title)}</span>
+        <span class="svc__title">${esc(s.title)}${s.tag ? `<span class="svc__tag">${esc(s.tag)}</span>` : ''}</span>
         <span class="svc__plus" aria-hidden="true"></span>
       </button>
       <div class="svc__body" id="svc-${i}"><div><div class="svc__inner">
-        <p>${esc(s.text)}</p>
+        <div class="svc__copy"><p>${esc(s.text)}</p>${s.points ? `<ul>${s.points.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>
         ${s.filter ? `<a href="#work" class="link-arrow" data-filter-link="${esc(s.filter)}">See related work <span>→</span></a>` : `<a href="#contact" class="link-arrow">Ask about this <span>→</span></a>`}
       </div></div></div>
     </li>`).join('');
@@ -301,6 +301,123 @@
   };
   if (!reduce) requestAnimationFrame(runMarquee);
 
+  /* ---------------- Orbit: 3D carousel of films ----------------
+     Cards sit on a spiral around the heading. Scrolling through the
+     (sticky) section turns the ring and flies the camera through it.
+     Positions are computed per frame so every card faces the viewer. */
+  const orbit = $('#orbit'), ring = $('#orbitRing'), oCenter = $('#orbitCenter');
+  if (orbit && ring) {
+    const small = innerWidth < 700;
+    const films = D.work.filter(w => w.cat !== 'reel');
+    const picks = [...films.filter(w => w.featured), ...films.filter(w => !w.featured)].slice(0, small ? 9 : 15);
+    // three live clips from the showreel, spread around the ring
+    const clips = [4, 19, 33];
+    const cards = [];
+    picks.forEach((w, i) => {
+      cards.push({ w, html: `<img src="${thumb(w.id)}" alt="" loading="lazy" decoding="async" data-id="${esc(w.id)}">` });
+      if (i % 5 === 1 && clips.length) {
+        const t = clips.shift();
+        cards.push({ w: { id: 'sQk8NkhT8UU', title: 'Showreel', client: 'IdeaRoute Films' }, live: true,
+          html: `<video muted loop playsinline preload="none" poster="assets/img/reel-poster.jpg" data-t="${t}"><source src="assets/videos/reel-hero-720.mp4#t=${t}" type="video/mp4"></video><span class="ocard__live">Reel</span>` });
+      }
+    });
+    ring.innerHTML = cards.map(c => `
+      <button class="ocard" data-play="${esc(c.w.id)}" data-title="${esc(c.w.title)}" data-client="${esc(c.w.client)}" aria-label="Play ${esc(c.w.title)}">
+        <span class="ocard__media">${c.html}</span>
+        <span class="ocard__cap"><span>${esc(c.w.title)}</span><span>${esc(c.w.client.split(/ ft\.| x | feat\./)[0])}</span></span>
+      </button>`).join('');
+    $$('img', ring).forEach(fallback);
+    const els = $$('.ocard', ring);
+    const vids = $$('video', ring);
+    const N = els.length;
+    const nowEl = $('#orbitNow'), idxEl = $('#orbitIdx');
+
+    let target = 0, p = 0, drift = 0, active = false, last = -1, scrambled = false;
+    const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    const range = (v, a, b) => clamp((v - a) / (b - a));
+    const measure = () => {
+      const r = orbit.getBoundingClientRect();
+      target = clamp(-r.top / Math.max(1, r.height - innerHeight));
+    };
+
+    const render = () => {
+      const W = innerWidth, H = innerHeight;
+      const cw = small ? Math.min(W * .42, 190) : Math.min(Math.max(W * .17, 200), 300);
+      ring.style.setProperty('--cw', cw + 'px');
+      const out = range(p, .72, 1);                    // final fly-out
+      const R = (small ? W * .62 : Math.min(W * .4, 640)) * (1 + out * 1.4);
+      const rot = p * Math.PI * 1.35 + drift;           // ring turn
+      const cam = -650 + p * 1250;                      // camera dolly
+      const spread = H * (small ? .62 : .7);            // spiral height
+      let best = -1, bestZ = -1e9;
+      for (let i = 0; i < N; i++) {
+        const a = (i / N) * Math.PI * 2 + rot;
+        const x = Math.sin(a) * R;
+        const z = Math.cos(a) * R + cam;
+        const y = (.5 - i / (N - 1)) * spread * (1 - out * .5) + Math.sin(a) * 30;
+        const depth = clamp((z - (cam - R)) / (2 * R));
+        let o = .2 + .8 * depth;
+        if (z > 560) o *= clamp(1 - (z - 560) / 260);  // fade before passing the camera
+        o *= 1 - out;
+        const el = els[i];
+        el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotateY(${(-Math.sin(a) * 22).toFixed(2)}deg)`;
+        el.style.opacity = o.toFixed(3);
+        el.style.zIndex = Math.round(z + 2000);
+        el.style.pointerEvents = o > .45 ? 'auto' : 'none';
+        if (z < 600 && z > bestZ) { bestZ = z; best = i; }
+      }
+      // heading: in, hold, out
+      const ci = range(p, .02, .14) * (1 - range(p, .5, .64));
+      oCenter.style.opacity = ci.toFixed(3);
+      oCenter.style.transform = `translateZ(0) scale(${(.92 + ci * .08).toFixed(3)})`;
+      oCenter.style.visibility = ci < .01 ? 'hidden' : 'visible';
+      if (best !== last && best > -1) {
+        last = best;
+        nowEl.textContent = els[best].dataset.title;
+        idxEl.textContent = `${pad2(best + 1)} / ${pad2(N)}`;
+      }
+      if (!scrambled && p > .03) { scrambled = true; $$('[data-scramble]', orbit).forEach(scramble); }
+    };
+
+    const loopOrbit = () => {
+      if (!active) return;
+      p += (target - p) * .085;
+      drift += .0009;
+      render();
+      requestAnimationFrame(loopOrbit);
+    };
+
+    if (reduce) {
+      orbit.classList.add('is-static'); p = .3; scrambled = true; render();
+      oCenter.style.opacity = 1; oCenter.style.visibility = 'visible';
+    } else {
+      addEventListener('scroll', measure, { passive: true });
+      if (lenis) lenis.on('scroll', measure);
+      addEventListener('resize', () => { measure(); render(); });
+      measure(); p = target; render();
+      const orbitObserver = new IntersectionObserver(([en]) => {
+        const was = active; active = en.isIntersecting;
+        vids.forEach(v => { if (active) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause(); });
+        if (active && !was) requestAnimationFrame(loopOrbit);
+      }, { rootMargin: '200px 0px' });
+      orbitObserver.observe(orbit);
+    }
+  }
+
+  /* text scramble: letters shuffle and resolve left to right */
+  function scramble(el) {
+    const text = el.dataset.text || (el.dataset.text = el.textContent);
+    const glyphs = '!<>-_/[]{}=+*^?#ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    const start = performance.now(), dur = 900 + text.length * 18;
+    const stepS = now => {
+      const k = Math.min(1, (now - start) / dur);
+      const n = Math.floor(text.length * k);
+      el.textContent = text.slice(0, n) + [...text.slice(n)].map(c => c === ' ' ? ' ' : glyphs[(Math.random() * glyphs.length) | 0]).join('');
+      if (k < 1) requestAnimationFrame(stepS); else el.textContent = text;
+    };
+    requestAnimationFrame(stepS);
+  }
+
   /* ---------------- Light section (studio) ---------------- */
   const studio = $('#studio');
   if (hasGsap) {
@@ -385,8 +502,10 @@
     const o = { v: 0 };
     const tl = gsap.timeline({ onComplete: finish });
     tl.to(o, { v: 100, duration: 1.6, ease: 'power2.inOut', onUpdate: () => { count.textContent = String(Math.round(o.v)).padStart(3, '0'); } })
-      .to('.loader__stripes i', { scaleX: 1, duration: 1.1, stagger: .1, ease: 'expo.inOut' }, 0.2)
-      .to('.loader__eye, .loader__count', { opacity: 0, duration: .4 }, '>-0.1')
+      .from('.loader__mark polygon', { scaleX: 0, duration: 1, stagger: .12, ease: 'expo.out' }, 0)
+      .to('.loader__mark polygon', { x: (i) => [-6, 0, 6][i], duration: .5, yoyo: true, repeat: 1, ease: 'sine.inOut', stagger: .06 }, 0.9)
+      .to('.loader__stripes i', { scaleX: 1, duration: 1.1, stagger: .1, ease: 'expo.inOut' }, 0.6)
+      .to('.loader__mark, .loader__count, .loader__word', { opacity: 0, duration: .4 }, '>-0.1')
       .to('.loader__stripes i', { scaleX: 0, transformOrigin: 'right', duration: .7, stagger: .06, ease: 'expo.in' }, '<')
       .to('.loader__panel', { yPercent: -100, duration: 1, ease: 'expo.inOut' }, '>-0.2')
       .add(() => { intro(); heroIn(); }, '<0.25');
