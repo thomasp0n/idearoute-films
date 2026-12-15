@@ -55,7 +55,11 @@ window.IRF = {
     { title: 'Documentary films',              filter: 'corporate', text: 'Authentic, insightful documentaries with cinematic visuals and real storytelling.' },
     { title: 'Corporate & brand films',        filter: 'corporate', text: 'Company profiles and brand films that show your vision, culture and achievements.' },
     { title: 'Event films',                    filter: null,        text: 'Coverage and highlight films for corporate events, brand activations, launches and concerts.' },
-    { title: 'VFX, 3D & post-production',      filter: null,        text: 'CGI, motion graphics, compositing, editing, colour grading and sound design under one roof.' }
+    { title: 'VFX, 3D & CGI',                  filter: null,        text: '3D modelling, CGI product shots, compositing, set extensions and motion graphics, built by our in-house VFX team.' },
+    { title: 'AI hybrid production',           filter: null,        tag: 'New',
+      text: 'Live action and AI imagery in the same frame. We use AI for concept frames, previs and storyboards, generated environments and set extensions, and fast versioning for campaigns. Our artists then composite, grade and finish every frame to broadcast standard.',
+      points: ['AI concept art & previs', 'Generated environments & set extension', 'AI-assisted VFX & clean-up', 'Campaign versions & localisation', 'Finished and graded by our artists'] },
+    { title: 'Post-production',                filter: null,        text: 'Editing, colour grading, sound design and final delivery for broadcast, cinema and every social format.' }
   ],
 
   partners: [
